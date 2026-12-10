@@ -1,0 +1,2973 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TIMEVERSE — Travel Through Time. Discover Everything.</title>
+
+  <!-- Google Fonts: Orbitron (Futuristic Headers), Plus Jakarta Sans (Body), JetBrains Mono (Chronometer/Data) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@500;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Three.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            deepblack: '#070710',
+            darkblue: '#111B35',
+            neonblue: '#00C8FF',
+            timepurple: '#8B5CF6',
+            timegold: '#D6B56D',
+          },
+          fontFamily: {
+            display: ['Orbitron', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- style.css block -->
+  <style id="style.css">
+    :root {
+      --bg-deep: #070710;
+      --bg-surface: #111B35;
+      --accent-primary: #00C8FF;
+      --accent-secondary: #8B5CF6;
+      --accent-gold: #D6B56D;
+      --text-main: #FFFFFF;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+      transition: background-color 0.6s ease;
+    }
+
+    body.light-theme {
+      --bg-deep: #eef3fb;
+      --bg-surface: #ffffff;
+      --text-main: #0b1120;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #070710;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #00C8FF, #8B5CF6);
+      border-radius: 9999px;
+    }
+
+    /* Glassmorphism Panels */
+    .glass-panel {
+      background: rgba(17, 27, 53, 0.58);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(0, 200, 255, 0.22);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    body.light-theme .glass-panel {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(17, 27, 53, 0.14);
+      box-shadow: 0 10px 30px rgba(17, 27, 53, 0.08);
+    }
+
+    .glass-card {
+      background: linear-gradient(145deg, rgba(17, 27, 53, 0.72), rgba(7, 7, 16, 0.85));
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.light-theme .glass-card {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.95), rgba(240, 245, 255, 0.92));
+      border: 1px solid rgba(17, 27, 53, 0.12);
+    }
+
+    .glass-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--accent-primary);
+      box-shadow: 0 14px 36px rgba(0, 200, 255, 0.22);
+    }
+
+    /* Neon Text & Glows */
+    .neon-text-blue {
+      text-shadow: 0 0 18px rgba(0, 200, 255, 0.65), 0 0 40px rgba(0, 200, 255, 0.3);
+    }
+    .neon-text-purple {
+      text-shadow: 0 0 18px rgba(139, 92, 246, 0.65), 0 0 40px rgba(139, 92, 246, 0.3);
+    }
+    .neon-text-gold {
+      text-shadow: 0 0 18px rgba(214, 181, 109, 0.65), 0 0 40px rgba(214, 181, 109, 0.3);
+    }
+
+    .btn-cyber {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(90deg, #00C8FF, #8B5CF6);
+      transition: all 0.3s ease;
+    }
+    .btn-cyber::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
+      transition: left 0.55s ease;
+    }
+    .btn-cyber:hover::before {
+      left: 100%;
+    }
+    .btn-cyber:hover {
+      box-shadow: 0 0 28px rgba(0, 200, 255, 0.65), 0 0 48px rgba(139, 92, 246, 0.45);
+      transform: translateY(-2px);
+    }
+
+    /* Custom Cursor (Desktop only) */
+    @media (pointer: fine) {
+      .custom-cursor-dot,
+      .custom-cursor-ring {
+        position: fixed;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+        z-index: 9999;
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+      }
+      .custom-cursor-dot {
+        width: 8px;
+        height: 8px;
+        background: #00C8FF;
+        box-shadow: 0 0 12px #00C8FF;
+      }
+      .custom-cursor-ring {
+        width: 34px;
+        height: 34px;
+        border: 1.5px solid rgba(0, 200, 255, 0.65);
+        transition: width 0.2s ease, height 0.2s ease, border-color 0.2s ease;
+      }
+      .custom-cursor-ring.hovered {
+        width: 52px;
+        height: 52px;
+        border-color: #8B5CF6;
+        background: rgba(139, 92, 246, 0.08);
+      }
+    }
+
+    /* Warp Overlay Animation */
+    #warp-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9000;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at center, rgba(255,255,255,0.95) 0%, rgba(0,200,255,0.75) 35%, rgba(139,92,246,0.85) 70%, #070710 100%);
+      transition: opacity 0.45s ease;
+    }
+    #warp-overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    /* Grid Background Pattern */
+    .cyber-grid {
+      background-size: 48px 48px;
+      background-image:
+        linear-gradient(to right, rgba(0, 200, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(139, 92, 246, 0.06) 1px, transparent 1px);
+    }
+
+    /* Reveal on scroll */
+    .reveal-section {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.75s ease, transform 0.75s ease;
+    }
+    .reveal-section.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Before/After Comparison Slider */
+    .compare-container {
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+      touch-action: pan-y;
+    }
+    .compare-after {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      clip-path: inset(0 0 0 50%);
+    }
+    .compare-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 3px;
+      background: #00C8FF;
+      box-shadow: 0 0 16px #00C8FF;
+      transform: translateX(-50%);
+      cursor: ew-resize;
+      z-index: 20;
+    }
+    .compare-handle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 9999px;
+      background: #070710;
+      border: 2px solid #00C8FF;
+      box-shadow: 0 0 20px rgba(0, 200, 255, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #00C8FF;
+    }
+
+    /* Map Pin Pulse */
+    @keyframes pulseRing {
+      0% { transform: scale(0.8); opacity: 0.9; }
+      100% { transform: scale(2.4); opacity: 0; }
+    }
+    .pin-pulse {
+      animation: pulseRing 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+      transform-origin: center;
+      transform-box: fill-box;
+    }
+
+    /* Chronometer ring spin */
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes spinReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    .animate-spin-slow {
+      animation: spinSlow 24s linear infinite;
+    }
+    .animate-spin-reverse {
+      animation: spinReverse 18s linear infinite;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-neonblue selection:text-deepblack">
+
+  <!-- Custom Cursor -->
+  <div class="custom-cursor-dot hidden md:block" id="cursor-dot"></div>
+  <div class="custom-cursor-ring hidden md:block" id="cursor-ring"></div>
+
+  <!-- Loading Screen -->
+  <div id="loader-screen" class="fixed inset-0 z-[10000] bg-deepblack flex flex-col items-center justify-center transition-opacity duration-700">
+    <div class="relative w-36 h-36 flex items-center justify-center mb-6">
+      <div class="absolute inset-0 rounded-full border-2 border-dashed border-neonblue animate-spin-slow"></div>
+      <div class="absolute inset-3 rounded-full border-2 border-timepurple animate-spin-reverse"></div>
+      <div class="absolute inset-6 rounded-full border border-timegold/70 animate-pulse"></div>
+      <span class="font-display text-xl font-bold tracking-widest text-white">TV</span>
+    </div>
+    <h2 class="font-display text-2xl sm:text-3xl font-extrabold tracking-[0.25em] text-transparent bg-clip-text bg-gradient-to-r from-neonblue via-white to-timepurple mb-2">
+      TIMEVERSE
+    </h2>
+    <p id="loader-status" class="font-mono text-xs sm:text-sm text-neonblue tracking-widest uppercase">
+      Kvant Xronometr Kalibrlanmoqda... 0%
+    </p>
+    <div class="w-64 sm:w-80 h-1.5 bg-darkblue rounded-full overflow-hidden mt-4 border border-white/10">
+      <div id="loader-bar" class="h-full bg-gradient-to-r from-neonblue via-timepurple to-timegold w-0 transition-all duration-200"></div>
+    </div>
+  </div>
+
+  <!-- Warp Speed Transition Overlay -->
+  <div id="warp-overlay" class="flex flex-col items-center justify-center">
+    <div class="text-center px-4">
+      <p class="font-mono text-xs sm:text-sm uppercase tracking-[0.35em] text-deepblack font-bold mb-2">VAQT TUNNELI OCHILMOQDA</p>
+      <h3 id="warp-target-year" class="font-display text-5xl sm:text-7xl font-black text-deepblack tracking-wider">2026</h3>
+    </div>
+  </div>
+
+  <!-- Toast Notification Box (No alert() used anywhere) -->
+  <div id="toast-box" class="fixed bottom-6 right-6 z-[9500] pointer-events-none flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- Navigation Header -->
+  <header class="fixed top-0 left-0 right-0 z-50 glass-panel border-b border-neonblue/20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <a href="#hero" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-neonblue to-timepurple p-[1.5px] shadow-lg shadow-neonblue/30">
+          <div class="w-full h-full bg-deepblack rounded-[10px] flex items-center justify-center">
+            <i data-lucide="orbit" class="w-5 h-5 text-neonblue group-hover:rotate-180 transition-transform duration-700"></i>
+          </div>
+        </div>
+        <div>
+          <span class="font-display font-extrabold text-lg sm:text-xl tracking-wider bg-clip-text text-transparent bg-gradient-to-r from-white via-neonblue to-timepurple">
+            TIMEVERSE
+          </span>
+          <span class="hidden sm:block text-[10px] font-mono tracking-[0.2em] text-timegold uppercase">
+            Chrono Engine v4.2
+          </span>
+        </div>
+      </a>
+
+      <!-- Desktop Nav Links -->
+      <nav class="hidden xl:flex items-center gap-6 text-sm font-medium">
+        <a href="#time-selector" class="hover:text-neonblue transition-colors">Vaqt Mashinasi</a>
+        <a href="#historical-world" class="hover:text-timegold transition-colors">Tarixiy Dunyo</a>
+        <a href="#future-world" class="hover:text-timepurple transition-colors">Kelajak 2100+</a>
+        <a href="#interactive-timeline" class="hover:text-neonblue transition-colors">Vaqt Chizig‘i</a>
+        <a href="#time-map" class="hover:text-neonblue transition-colors">Xarita</a>
+        <a href="#then-vs-now" class="hover:text-timegold transition-colors">Oldin va Hozir</a>
+        <a href="#historical-people" class="hover:text-neonblue transition-colors">Buyuk Shaxslar</a>
+        <a href="#time-quiz" class="hover:text-timepurple transition-colors">Viktorina</a>
+      </nav>
+
+      <!-- Action Controls -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="open-search-btn" title="Qidiruv" class="p-2.5 rounded-xl bg-darkblue/80 hover:bg-neonblue/20 border border-white/10 hover:border-neonblue/50 text-white transition-all">
+          <i data-lucide="search" class="w-4 h-4 text-neonblue"></i>
+        </button>
+
+        <button id="open-journey-btn" title="Shaxsiy Vaqt Sayohati" class="relative p-2.5 rounded-xl bg-darkblue/80 hover:bg-timegold/20 border border-white/10 hover:border-timegold/50 text-white transition-all">
+          <i data-lucide="bookmark" class="w-4 h-4 text-timegold"></i>
+          <span id="journey-badge" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-timepurple text-white font-mono text-[10px] font-bold flex items-center justify-center">0</span>
+        </button>
+
+        <button id="sound-toggle-btn" title="Ovoz effektlari" class="p-2.5 rounded-xl bg-darkblue/80 hover:bg-neonblue/20 border border-white/10 hover:border-neonblue/50 text-white transition-all">
+          <i id="sound-icon" data-lucide="volume-x" class="w-4 h-4 text-slate-300"></i>
+        </button>
+
+        <button id="theme-toggle-btn" title="Rejimni o'zgartirish" class="p-2.5 rounded-xl bg-darkblue/80 hover:bg-timepurple/20 border border-white/10 hover:border-timepurple/50 text-white transition-all">
+          <i id="theme-icon" data-lucide="sun" class="w-4 h-4 text-timegold"></i>
+        </button>
+
+        <button id="mobile-menu-btn" class="xl:hidden p-2.5 rounded-xl bg-darkblue/80 border border-white/10 text-white">
+          <i data-lucide="menu" class="w-5 h-5 text-neonblue"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Menu -->
+    <div id="mobile-menu" class="hidden xl:hidden glass-panel border-t border-neonblue/20 px-6 py-5 space-y-3">
+      <div class="grid grid-cols-2 gap-3 text-sm font-medium">
+        <a href="#time-selector" class="mobile-nav-link p-2.5 rounded-xl bg-darkblue/60 hover:bg-neonblue/20">⏳ Vaqt Mashinasi</a>
+        <a href="#historical-world" class="mobile-nav-link p-2.5 rounded-xl bg-darkblue/60 hover:bg-timegold/20">🏛️ Tarixiy Dunyo</a>
+        <a href="#future-world" class="mobile-nav-link p-2.5 rounded-xl bg-darkblue/60 hover:bg-timepurple/20">🚀 Kelajak 2100+</a>
+        <a href="#interactive-timeline" class="mobile-nav-link p-2.5 rounded-xl bg-darkblue/60 hover:bg-neonblue/20">📏 Vaqt Chizig‘i</a>
+        <a href="#time-map" class="mobile-nav-link p-2.5 rounded-xl bg-darkblue/60 hover:bg-neonblue/20">🌍 Vaqt Xaritasi</a>
+        <a href="#then-vs-now" class="mobile-nav-link p-2.5 rounded-xl bg-darkblue/60 hover:bg-timegold/20">🔄 Oldin va Hozir</a>
+        <a href="#historical-people" class="mobile-nav-link p-2.5 rounded-xl bg-darkblue/60 hover:bg-neonblue/20">👑 Buyuk Shaxslar</a>
+        <a href="#time-quiz" class="mobile-nav-link p-2.5 rounded-xl bg-darkblue/60 hover:bg-timepurple/20">🧠 Vaqt Viktorinasi</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       1. HERO SECTION & 3D TIME PORTAL
+  ========================================================== -->
+  <section id="hero" class="relative min-h-screen pt-20 flex items-center justify-center overflow-hidden">
+    <div id="portal-canvas-container" class="absolute inset-0 z-0"></div>
+    <div class="absolute inset-0 pointer-events-none bg-gradient-to-b from-deepblack/40 via-transparent to-deepblack z-[1]"></div>
+
+    <!-- Animated Holographic Clock HUD Overlay -->
+    <div class="absolute top-24 left-6 hidden lg:flex items-center gap-3 glass-panel px-4 py-2.5 rounded-2xl z-10 border border-neonblue/30">
+      <div class="w-3 h-3 rounded-full bg-neonblue animate-ping"></div>
+      <div>
+        <div class="text-[10px] font-mono uppercase tracking-widest text-slate-400">JORIY VAQT KOORDINATASI</div>
+        <div id="live-chrono-clock" class="font-mono text-sm font-bold text-neonblue">2026.12.10 // 12:00:00</div>
+      </div>
+    </div>
+
+    <div class="absolute top-24 right-6 hidden lg:flex items-center gap-3 glass-panel px-4 py-2.5 rounded-2xl z-10 border border-timepurple/30">
+      <i data-lucide="cpu" class="w-5 h-5 text-timepurple"></i>
+      <div>
+        <div class="text-[10px] font-mono uppercase tracking-widest text-slate-400">PORTAL BARQARORLIGI</div>
+        <div class="font-mono text-sm font-bold text-timegold">99.98% KVANT SINXRON</div>
+      </div>
+    </div>
+
+    <!-- Hero Foreground Content -->
+    <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 text-center flex flex-col items-center">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-panel border border-neonblue/40 mb-6">
+        <span class="w-2 h-2 rounded-full bg-timegold animate-pulse"></span>
+        <span class="font-mono text-xs sm:text-sm tracking-[0.22em] text-neonblue uppercase font-semibold">
+          TRAVEL THROUGH TIME. DISCOVER EVERYTHING.
+        </span>
+      </div>
+
+      <!-- Rotating Holographic Clock Emblem -->
+      <div class="relative w-24 h-24 sm:w-28 sm:h-28 mb-6 flex items-center justify-center">
+        <svg class="w-full h-full animate-spin-slow" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="54" fill="none" stroke="rgba(0,200,255,0.45)" stroke-width="1.5" stroke-dasharray="6 4" />
+          <circle cx="60" cy="60" r="42" fill="none" stroke="rgba(139,92,246,0.65)" stroke-width="2" stroke-dasharray="18 8" />
+          <circle cx="60" cy="60" r="30" fill="none" stroke="rgba(214,181,109,0.75)" stroke-width="1.5" />
+        </svg>
+        <div class="absolute inset-0 flex flex-col items-center justify-center">
+          <span id="hero-clock-dial" class="font-mono text-xs font-bold text-white">∞</span>
+          <span class="font-mono text-[9px] text-neonblue tracking-widest">PORTAL</span>
+        </div>
+      </div>
+
+      <h1 class="font-display text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black tracking-tight leading-[1.12] mb-6 text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.85)]">
+        WHAT IF YOU COULD <br />
+        <span class="text-transparent bg-clip-text bg-gradient-to-r from-neonblue via-white to-timepurple neon-text-blue">
+          TRAVEL THROUGH TIME?
+        </span>
+      </h1>
+
+      <p class="max-w-2xl text-base sm:text-xl text-slate-200/90 font-normal leading-relaxed mb-9 px-2">
+        Discover the past. Experience the present. Explore the future.
+        <span class="block text-sm sm:text-base text-timegold mt-1 font-medium">
+          O‘tmish sirlari, bugungi tamaddun va kelajak texnologiyalari yagona kvant portalda.
+        </span>
+      </p>
+
+      <div class="flex flex-col sm:flex-row items-center gap-4">
+        <button id="enter-time-machine-btn" class="btn-cyber px-8 py-4 rounded-2xl font-display font-bold text-sm sm:text-base tracking-widest text-deepblack flex items-center gap-3 shadow-2xl cursor-pointer">
+          <i data-lucide="zap" class="w-5 h-5"></i>
+          <span>ENTER TIME MACHINE</span>
+        </button>
+
+        <a href="#historical-world" class="px-7 py-4 rounded-2xl glass-panel hover:border-timegold/70 font-display font-semibold text-xs sm:text-sm tracking-widest text-white flex items-center gap-2 transition-all">
+          <i data-lucide="compass" class="w-4 h-4 text-timegold"></i>
+          <span>DAVRLARNI KO‘RISH</span>
+        </a>
+      </div>
+
+      <!-- Era Quick Stats -->
+      <div class="grid grid-cols-3 gap-3 sm:gap-8 mt-12 glass-panel px-5 sm:px-10 py-4 rounded-2xl border border-white/10">
+        <div>
+          <div class="font-display text-lg sm:text-2xl font-bold text-timegold">1000 — 2000</div>
+          <div class="text-[11px] sm:text-xs text-slate-300">Tarixiy Sivilizatsiyalar</div>
+        </div>
+        <div class="border-x border-white/10 px-3 sm:px-8">
+          <div class="font-display text-lg sm:text-2xl font-bold text-neonblue">2020 — 2026</div>
+          <div class="text-[11px] sm:text-xs text-slate-300">Zamonaviy Davr</div>
+        </div>
+        <div>
+          <div class="font-display text-lg sm:text-2xl font-bold text-timepurple">2050 — 2500</div>
+          <div class="text-[11px] sm:text-xs text-slate-300">Futuristik Konsepsiya</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       2. INTERACTIVE TIME SELECTOR (PAST / PRESENT / FUTURE)
+  ========================================================== -->
+  <section id="time-selector" class="py-20 sm:py-28 relative cyber-grid reveal-section">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-12">
+        <span class="font-mono text-xs uppercase tracking-[0.3em] text-neonblue">QUANTUM CHRONO-SELECTOR</span>
+        <h2 class="font-display text-3xl sm:text-5xl font-extrabold mt-2 mb-4">
+          VAQT MASHINASI BOSHQARUV PANELI
+        </h2>
+        <p class="text-slate-300 text-sm sm:text-base">
+          Istalgan yilni tanlang. Kvant dvigateli sahifa muhitini, tarixiy ma'lumotlarni yoki kelajak konsepsiyasini darhol yuklaydi.
+        </p>
+      </div>
+
+      <!-- Era Category Tabs -->
+      <div class="flex flex-wrap justify-center gap-3 mb-8">
+        <button data-era-filter="ALL" class="era-tab active px-5 py-2.5 rounded-xl font-display text-xs sm:text-sm font-bold tracking-wider bg-neonblue text-deepblack transition-all">
+          BARCHA YILLAR (15)
+        </button>
+        <button data-era-filter="PAST" class="era-tab px-5 py-2.5 rounded-xl font-display text-xs sm:text-sm font-bold tracking-wider glass-panel text-timegold border border-timegold/40 hover:bg-timegold/20 transition-all">
+          🏛️ PAST (O‘TMISH)
+        </button>
+        <button data-era-filter="PRESENT" class="era-tab px-5 py-2.5 rounded-xl font-display text-xs sm:text-sm font-bold tracking-wider glass-panel text-neonblue border border-neonblue/40 hover:bg-neonblue/20 transition-all">
+          🌐 PRESENT (BUGUN)
+        </button>
+        <button data-era-filter="FUTURE" class="era-tab px-5 py-2.5 rounded-xl font-display text-xs sm:text-sm font-bold tracking-wider glass-panel text-timepurple border border-timepurple/40 hover:bg-timepurple/20 transition-all">
+          🚀 FUTURE (KELAJAK)
+        </button>
+      </div>
+
+      <!-- Year Selector Buttons Grid -->
+      <div id="year-buttons-grid" class="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-8 gap-2.5 sm:gap-3 mb-10"></div>
+
+      <!-- Active Selected Year Display Dashboard -->
+      <div id="selected-year-stage" class="glass-panel rounded-3xl p-6 sm:p-10 border border-neonblue/30 relative overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <!-- Visual Preview -->
+          <div class="lg:col-span-5 relative rounded-2xl overflow-hidden border border-white/15 aspect-[16/11] bg-deepblack group">
+            <img id="stage-image" src="" alt="Selected Era" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+            <div class="absolute inset-0 bg-gradient-to-t from-deepblack via-deepblack/20 to-transparent"></div>
+            <div id="stage-epistemic-badge" class="absolute top-4 left-4 px-3.5 py-1.5 rounded-full text-xs font-mono font-bold uppercase tracking-wider bg-timegold/90 text-deepblack shadow-lg">
+              TARIXIY FAKT
+            </div>
+            <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-2">
+              <span id="stage-location" class="text-xs font-mono text-white/90 bg-deepblack/75 px-3 py-1 rounded-lg backdrop-blur-md truncate">
+                📍 Samarqand / Dunyo
+              </span>
+              <button id="save-current-year-btn" class="px-3.5 py-1.5 rounded-xl bg-neonblue text-deepblack font-bold text-xs flex items-center gap-1.5 hover:scale-105 transition-transform shrink-0">
+                <i data-lucide="bookmark-plus" class="w-3.5 h-3.5"></i>
+                <span>Sayohatga saqlash</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Narrative & Facts -->
+          <div class="lg:col-span-7 space-y-5">
+            <div class="flex flex-wrap items-center gap-3">
+              <span id="stage-era-tag" class="px-3 py-1 rounded-lg font-mono text-xs font-bold bg-neonblue/20 text-neonblue border border-neonblue/40">
+                PRESENT ERA
+              </span>
+              <span id="stage-tech-level" class="px-3 py-1 rounded-lg font-mono text-xs text-slate-300 bg-white/5 border border-white/10">
+                Texnologiya darajasi: AI & Kvant
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-baseline gap-4">
+              <h3 id="stage-year-title" class="font-display text-4xl sm:text-6xl font-black text-white">2026-YIL</h3>
+              <span id="stage-subtitle" class="font-display text-lg sm:text-2xl font-bold text-neonblue">Sun'iy Intellekt va Kvant Sakrashi</span>
+            </div>
+
+            <p id="stage-description" class="text-slate-200 text-sm sm:text-base leading-relaxed"></p>
+
+            <!-- Disclaimer notice for Future years -->
+            <div id="future-disclaimer-box" class="hidden p-4 rounded-2xl bg-timepurple/15 border border-timepurple/40 text-xs sm:text-sm text-purple-200 flex items-start gap-3">
+              <i data-lucide="sparkles" class="w-5 h-5 text-timepurple shrink-0 mt-0.5"></i>
+              <div>
+                <strong class="font-display text-white">Kreativ Konsepsiya Eslatmasi:</strong> Ushbu tasvir va ma'lumotlar qat'iy ilmiy bashorat emas, balki zamonaviy futurologiya va ilmiy-fantastik dizaynga asoslangan kreativ konsepsiyadir.
+              </div>
+            </div>
+
+            <!-- Key Highlights Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+              <div class="p-3.5 rounded-2xl bg-deepblack/60 border border-white/10">
+                <div class="text-[11px] font-mono text-neonblue uppercase mb-1">Asosiy Voqea</div>
+                <div id="stage-event" class="text-xs sm:text-sm font-semibold text-white"></div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-deepblack/60 border border-white/10">
+                <div class="text-[11px] font-mono text-timegold uppercase mb-1">Muhim Kashfiyot</div>
+                <div id="stage-invention" class="text-xs sm:text-sm font-semibold text-white"></div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-deepblack/60 border border-white/10">
+                <div class="text-[11px] font-mono text-timepurple uppercase mb-1">Sivilizatsiya Holati</div>
+                <div id="stage-society" class="text-xs sm:text-sm font-semibold text-white"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       3. HISTORICAL WORLD (8 CIVILIZATIONS)
+  ========================================================== -->
+  <section id="historical-world" class="py-20 sm:py-28 relative reveal-section">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+        <div>
+          <span class="font-mono text-xs uppercase tracking-[0.3em] text-timegold">ARCHIVES OF HUMANITY</span>
+          <h2 class="font-display text-3xl sm:text-5xl font-extrabold mt-2">
+            TARIXIY DUNYO VA SIVILIZATSIYALAR
+          </h2>
+        </div>
+        <p class="max-w-md text-slate-300 text-sm">
+          Har bir sivilizatsiya sahifasida muzey manbalariga asoslangan <span class="text-timegold font-semibold">Tarixiy Faktlar</span> hamda <span class="text-neonblue font-semibold">Badiiy Tasavvur</span> aniq ajratib ko‘rsatilgan.
+        </p>
+      </div>
+
+      <div id="historical-eras-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       4. FUTURE WORLD (2100+ CREATIVE CONCEPT)
+  ========================================================== -->
+  <section id="future-world" class="py-20 sm:py-28 relative cyber-grid reveal-section">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-12">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-timepurple/20 border border-timepurple/40 text-timepurple font-mono text-xs uppercase tracking-widest mb-3">
+          <i data-lucide="orbit" class="w-4 h-4"></i>
+          <span>2100+ KREATIV KONSEPSIYA (ILMIY BASHORAT EMAS)</span>
+        </div>
+        <h2 class="font-display text-3xl sm:text-5xl font-extrabold mb-4">
+          KELAJAK DUNYOSI: <span class="text-transparent bg-clip-text bg-gradient-to-r from-neonblue to-timepurple">HORIZON 2100+</span>
+        </h2>
+        <p class="text-slate-300 text-sm sm:text-base">
+          2100-yil va undan keyingi davrlarda insoniyat hayoti, shaharlari va koinot sayohatlari qanday ko‘rinish olishi mumkinligi haqida futuristik vizual konsepsiya.
+        </p>
+      </div>
+
+      <div id="future-concepts-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       5. INTERACTIVE HORIZONTAL TIMELINE
+  ========================================================== -->
+  <section id="interactive-timeline" class="py-20 sm:py-28 relative reveal-section">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-10">
+        <span class="font-mono text-xs uppercase tracking-[0.3em] text-neonblue">CHRONOLOGICAL STREAM</span>
+        <h2 class="font-display text-3xl sm:text-5xl font-extrabold mt-2 mb-3">
+          INTERAKTIV VAQT CHIZIG‘I
+        </h2>
+        <p class="text-slate-300 text-sm sm:text-base">
+          Slayderni suring yoki yil nuqtalarini bosing — ming yilliklar osha insoniyat taraqqiyotini kuzating.
+        </p>
+      </div>
+
+      <div class="glass-panel rounded-3xl p-6 sm:p-8 border border-neonblue/30 mb-8">
+        <div class="flex items-center justify-between font-mono text-xs text-slate-400 mb-3">
+          <span>MIL.AVV. 2560</span>
+          <span id="timeline-active-badge" class="text-neonblue font-bold text-sm">1370-YIL — TEMURIYLAR RENESSANSI</span>
+          <span>2500-YIL</span>
+        </div>
+
+        <input id="timeline-range-slider" type="range" min="0" max="9" value="4" class="w-full h-2.5 bg-darkblue rounded-lg appearance-none cursor-pointer accent-neonblue mb-6" />
+
+        <div id="timeline-nodes-track" class="flex items-center justify-between gap-2 overflow-x-auto pb-3"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6 pt-6 border-t border-white/10 items-center">
+          <div class="lg:col-span-5 rounded-2xl overflow-hidden border border-white/15 aspect-video bg-deepblack">
+            <img id="tl-image" src="" alt="Timeline Milestone" class="w-full h-full object-cover" />
+          </div>
+          <div class="lg:col-span-7 space-y-4">
+            <div class="flex flex-wrap items-center gap-3">
+              <span id="tl-year" class="font-display text-3xl sm:text-4xl font-black text-timegold">1370</span>
+              <span id="tl-era" class="px-3 py-1 rounded-full text-xs font-mono bg-timegold/20 text-timegold border border-timegold/40">Temuriylar Renessansi</span>
+            </div>
+            <h3 id="tl-title" class="font-display text-xl sm:text-2xl font-bold text-white"></h3>
+            <p id="tl-desc" class="text-slate-300 text-sm sm:text-base leading-relaxed"></p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="p-3.5 rounded-xl bg-darkblue/70 border border-neonblue/20">
+                <div class="text-xs font-mono text-neonblue mb-1">📌 MUHIM VOQEA</div>
+                <p id="tl-event" class="text-xs sm:text-sm text-white font-medium"></p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-darkblue/70 border border-timepurple/20">
+                <div class="text-xs font-mono text-timepurple mb-1">💡 QIZIQARLI FAKT</div>
+                <p id="tl-fact" class="text-xs sm:text-sm text-white font-medium"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       6. INTERACTIVE TIME TRAVEL MAP
+  ========================================================== -->
+  <section id="time-map" class="py-20 sm:py-28 relative cyber-grid reveal-section">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-12">
+        <span class="font-mono text-xs uppercase tracking-[0.3em] text-timegold">GLOBAL CHRONO-ATLAS</span>
+        <h2 class="font-display text-3xl sm:text-5xl font-extrabold mt-2 mb-3">
+          INTERAKTIV VAQT SAYOHATI XARITASI
+        </h2>
+        <p class="text-slate-300 text-sm sm:text-base">
+          Xaritadagi yorqin portal nuqtalaridan birini bosing va afsonaviy shaharlarning tarixiy qatlamlarini kashf eting.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+        <!-- Interactive SVG World Map -->
+        <div class="lg:col-span-7 glass-panel rounded-3xl p-4 sm:p-6 border border-neonblue/30 flex flex-col justify-between">
+          <div class="flex flex-wrap gap-2 mb-4" id="map-city-pills"></div>
+
+          <div class="relative w-full aspect-[16/10] bg-deepblack/90 rounded-2xl border border-white/10 overflow-hidden">
+            <svg viewBox="0 0 1000 560" class="w-full h-full" id="world-chrono-svg">
+              <defs>
+                <radialGradient id="mapGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#00C8FF" stop-opacity="0.18" />
+                  <stop offset="100%" stop-color="#070710" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+              <rect width="1000" height="560" fill="url(#mapGlow)" />
+              <g stroke="rgba(0,200,255,0.1)" stroke-width="1">
+                <line x1="0" y1="140" x2="1000" y2="140" />
+                <line x1="0" y1="280" x2="1000" y2="280" />
+                <line x1="0" y1="420" x2="1000" y2="420" />
+                <line x1="250" y1="0" x2="250" y2="560" />
+                <line x1="500" y1="0" x2="500" y2="560" />
+                <line x1="750" y1="0" x2="750" y2="560" />
+              </g>
+
+              <g fill="rgba(17, 27, 53, 0.9)" stroke="rgba(0, 200, 255, 0.35)" stroke-width="1.5">
+                <path d="M90,95 L230,80 L285,140 L250,220 L195,250 L150,225 L110,165 Z" />
+                <path d="M240,285 L310,305 L335,380 L290,480 L255,470 L235,360 Z" />
+                <path d="M445,95 L560,85 L585,155 L535,190 L455,180 L435,140 Z" />
+                <path d="M450,205 L555,205 L595,280 L555,415 L505,420 L470,320 L435,260 Z" />
+                <path d="M570,90 L835,95 L875,195 L810,275 L690,285 L605,235 L580,165 Z" />
+                <path d="M760,345 L865,345 L880,425 L790,440 L750,395 Z" />
+              </g>
+
+              <path d="M465,135 Q515,120 555,175 T665,175 T795,165" fill="none" stroke="#D6B56D" stroke-width="1.5" stroke-dasharray="5 5" opacity="0.75" />
+              <path d="M495,155 Q520,190 545,220" fill="none" stroke="#00C8FF" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.75" />
+
+              <g id="map-pins-layer"></g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- City Historical Card -->
+        <div class="lg:col-span-5 glass-panel rounded-3xl p-6 sm:p-8 border border-timegold/30 flex flex-col justify-between">
+          <div>
+            <div class="relative rounded-2xl overflow-hidden aspect-[16/10] mb-5 border border-white/15 bg-deepblack">
+              <img id="map-city-img" src="" alt="Historical City" class="w-full h-full object-cover" />
+              <div class="absolute inset-0 bg-gradient-to-t from-deepblack via-transparent to-transparent"></div>
+              <span id="map-city-era" class="absolute bottom-3 left-3 px-3 py-1 rounded-lg bg-deepblack/80 backdrop-blur-md text-timegold font-mono text-xs border border-timegold/30"></span>
+            </div>
+
+            <div class="flex items-center justify-between mb-2 gap-2">
+              <h3 id="map-city-name" class="font-display text-2xl sm:text-3xl font-extrabold text-white"></h3>
+              <span id="map-city-country" class="font-mono text-xs px-3 py-1 rounded-full bg-neonblue/20 text-neonblue shrink-0"></span>
+            </div>
+
+            <p id="map-city-desc" class="text-slate-300 text-sm leading-relaxed mb-4"></p>
+
+            <div class="space-y-2.5">
+              <div class="p-3 rounded-xl bg-deepblack/60 border border-white/10">
+                <span class="text-[11px] font-mono text-timegold uppercase block">Mashhur Obida</span>
+                <span id="map-city-landmark" class="text-sm font-semibold text-white"></span>
+              </div>
+              <div class="p-3 rounded-xl bg-deepblack/60 border border-white/10">
+                <span class="text-[11px] font-mono text-neonblue uppercase block">Tarixiy Ahamiyati</span>
+                <span id="map-city-significance" class="text-sm font-semibold text-white"></span>
+              </div>
+            </div>
+          </div>
+
+          <button id="save-city-journey-btn" class="mt-6 w-full py-3 rounded-xl bg-gradient-to-r from-timegold to-amber-500 text-deepblack font-display font-bold text-xs tracking-wider hover:opacity-95 transition-opacity flex items-center justify-center gap-2">
+            <i data-lucide="map-pin" class="w-4 h-4"></i>
+            <span>SHAHARNI SAYOHAT RO‘YXATIGA QO‘SHISH</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       7. THEN VS NOW (BEFORE / AFTER COMPARISON SLIDER)
+  ========================================================== -->
+  <section id="then-vs-now" class="py-20 sm:py-28 relative reveal-section">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-10">
+        <span class="font-mono text-xs uppercase tracking-[0.3em] text-timegold">TEMPORAL LENS COMPARISON</span>
+        <h2 class="font-display text-3xl sm:text-5xl font-extrabold mt-2 mb-3">
+          OLDIN VA HOZIR (THEN VS NOW)
+        </h2>
+        <p class="text-slate-300 text-sm sm:text-base">
+          Slayderni chapga va o‘ngga surib, dunyoning mashhur shaharlari o‘tmishda qanday bo‘lganini va bugungi kunda qanday o‘zgarganini solishtiring.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap justify-center gap-3 mb-8" id="compare-city-tabs">
+        <button data-compare-idx="0" class="compare-tab active px-5 py-2.5 rounded-xl font-display text-xs sm:text-sm font-bold bg-timegold text-deepblack">
+          SAMARQAND (1890 vs 2026)
+        </button>
+        <button data-compare-idx="1" class="compare-tab px-5 py-2.5 rounded-xl font-display text-xs sm:text-sm font-bold glass-panel text-white hover:border-neonblue">
+          PARIS (1889 vs 2026)
+        </button>
+        <button data-compare-idx="2" class="compare-tab px-5 py-2.5 rounded-xl font-display text-xs sm:text-sm font-bold glass-panel text-white hover:border-neonblue">
+          NEW YORK (1905 vs 2026)
+        </button>
+        <button data-compare-idx="3" class="compare-tab px-5 py-2.5 rounded-xl font-display text-xs sm:text-sm font-bold glass-panel text-white hover:border-neonblue">
+          LONDON (1895 vs 2026)
+        </button>
+      </div>
+
+      <div class="glass-panel rounded-3xl p-4 sm:p-6 border border-neonblue/30">
+        <div id="compare-box" class="compare-container relative w-full aspect-[16/9] rounded-2xl overflow-hidden border border-white/15">
+          <div class="absolute inset-0">
+            <img id="compare-before-img" src="" alt="Then" class="w-full h-full object-cover sepia-[0.35] contrast-110" />
+            <div class="absolute top-4 left-4 px-3.5 py-1.5 rounded-xl bg-deepblack/85 border border-timegold/50 text-timegold font-mono text-xs font-bold">
+              OLDIN: <span id="compare-before-label">1890-YIL</span>
+            </div>
+          </div>
+
+          <div id="compare-after-layer" class="compare-after">
+            <img id="compare-after-img" src="" alt="Now" class="w-full h-full object-cover" />
+            <div class="absolute top-4 right-4 px-3.5 py-1.5 rounded-xl bg-deepblack/85 border border-neonblue/50 text-neonblue font-mono text-xs font-bold">
+              HOZIR: <span id="compare-after-label">2026-YIL</span>
+            </div>
+          </div>
+
+          <div id="compare-divider" class="compare-divider">
+            <div class="compare-handle">
+              <i data-lucide="move-horizontal" class="w-5 h-5"></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h3 id="compare-title" class="font-display text-xl font-bold text-white"></h3>
+            <p id="compare-caption" class="text-slate-300 text-xs sm:text-sm mt-1"></p>
+          </div>
+          <div class="font-mono text-xs text-neonblue shrink-0">
+            ↔ Slayderni suring
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       8. HISTORICAL PEOPLE (LEGENDS OF TIME)
+  ========================================================== -->
+  <section id="historical-people" class="py-20 sm:py-28 relative cyber-grid reveal-section">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-12">
+        <span class="font-mono text-xs uppercase tracking-[0.3em] text-neonblue">MINDS THAT SHAPED REALITY</span>
+        <h2 class="font-display text-3xl sm:text-5xl font-extrabold mt-2 mb-3">
+          TARIXNI O‘ZGARTIRGAN BUYUK SHAXSLAR
+        </h2>
+        <p class="text-slate-300 text-sm sm:text-base">
+          Ilm-fan, san'at va davlatchilik tarixida o‘chmas iz qoldirgan daholar hayoti va kashfiyotlari bilan tanishing.
+        </p>
+      </div>
+
+      <div id="people-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       9. INTERACTIVE TIME QUIZ (10 QUESTIONS)
+  ========================================================== -->
+  <section id="time-quiz" class="py-20 sm:py-28 relative reveal-section">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-10">
+        <span class="font-mono text-xs uppercase tracking-[0.3em] text-timepurple">CHRONO-KNOWLEDGE TEST</span>
+        <h2 class="font-display text-3xl sm:text-5xl font-extrabold mt-2 mb-3">
+          VAQT SAYOHATCHISI VIKTORINASI
+        </h2>
+        <p class="text-slate-300 text-sm sm:text-base">
+          10 ta savol, har biri uchun 20 soniya vaqt. Tarix va kelajak bilimingizni sinab ko‘ring!
+        </p>
+      </div>
+
+      <div id="quiz-container" class="glass-panel rounded-3xl p-6 sm:p-10 border border-timepurple/40 shadow-2xl">
+        <div id="quiz-start-screen" class="text-center py-8 space-y-6">
+          <div class="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br from-neonblue to-timepurple flex items-center justify-center shadow-lg shadow-timepurple/30">
+            <i data-lucide="brain-circuit" class="w-10 h-10 text-deepblack"></i>
+          </div>
+          <h3 class="font-display text-2xl sm:text-3xl font-bold text-white">Xrononaut Unvoniga Tayyormisiz?</h3>
+          <p class="max-w-lg mx-auto text-slate-300 text-sm sm:text-base">
+            Viktorinada Qadimgi Sharq, Temuriylar davri, buyuk kashfiyotlar va kelajak texnologiyalariga oid 10 ta savol beriladi.
+          </p>
+          <button id="start-quiz-btn" class="btn-cyber px-8 py-4 rounded-2xl font-display font-bold text-sm tracking-widest text-deepblack">
+            VIKTORINANI BOSHLASH
+          </button>
+        </div>
+
+        <div id="quiz-play-screen" class="hidden space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-white/10">
+            <div class="font-mono text-sm text-neonblue font-bold">
+              SAVOL <span id="quiz-q-num">1</span> / 10
+            </div>
+            <div class="flex items-center gap-2 px-4 py-1.5 rounded-full bg-darkblue border border-timegold/40">
+              <i data-lucide="timer" class="w-4 h-4 text-timegold"></i>
+              <span id="quiz-timer" class="font-mono text-sm font-bold text-timegold">20s</span>
+            </div>
+            <div class="font-mono text-sm text-timepurple font-bold">
+              BALL: <span id="quiz-score">0</span>
+            </div>
+          </div>
+
+          <h3 id="quiz-question-text" class="font-display text-xl sm:text-2xl font-bold text-white leading-snug"></h3>
+          <div id="quiz-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+        </div>
+
+        <div id="quiz-result-screen" class="hidden text-center py-8 space-y-6">
+          <div class="inline-flex items-center justify-center w-24 h-24 rounded-full bg-timegold/20 border-2 border-timegold text-timegold font-display text-3xl font-black">
+            <span id="quiz-final-score">0</span>/10
+          </div>
+          <h3 id="quiz-rank-title" class="font-display text-2xl sm:text-3xl font-extrabold text-white"></h3>
+          <p id="quiz-rank-desc" class="max-w-md mx-auto text-slate-300 text-sm sm:text-base"></p>
+          <button id="restart-quiz-btn" class="btn-cyber px-8 py-3.5 rounded-2xl font-display font-bold text-sm tracking-wider text-deepblack">
+            QAYTA O‘YNASH
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       FOOTER
+  ========================================================== -->
+  <footer class="border-t border-neonblue/20 bg-deepblack/95 pt-16 pb-10 relative">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-white/10">
+        <div class="space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-neonblue to-timepurple flex items-center justify-center">
+              <i data-lucide="orbit" class="w-5 h-5 text-deepblack"></i>
+            </div>
+            <span class="font-display font-extrabold text-xl tracking-wider text-white">TIMEVERSE</span>
+          </div>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            TRAVEL THROUGH TIME. DISCOVER EVERYTHING. O‘tmish merosi, bugungi voqelik va kelajak tasavvurlarini birlashtiruvchi interaktiv raqamli portal.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="font-display text-sm font-bold uppercase tracking-wider text-neonblue mb-4">Platforma</h4>
+          <ul class="space-y-2.5 text-sm text-slate-300">
+            <li><a href="#hero" class="hover:text-neonblue transition-colors">About TIMEVERSE</a></li>
+            <li><a href="#historical-world" class="hover:text-timegold transition-colors">Historical Eras</a></li>
+            <li><a href="#future-world" class="hover:text-timepurple transition-colors">Future World 2100+</a></li>
+            <li><a href="#interactive-timeline" class="hover:text-neonblue transition-colors">Interactive Timeline</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-display text-sm font-bold uppercase tracking-wider text-timegold mb-4">Kvant Bo‘limlar</h4>
+          <ul class="space-y-2.5 text-sm text-slate-300">
+            <li><a href="#time-map" class="hover:text-neonblue transition-colors">Time Travel Map</a></li>
+            <li><a href="#then-vs-now" class="hover:text-timegold transition-colors">Then vs Now Slider</a></li>
+            <li><a href="#historical-people" class="hover:text-neonblue transition-colors">Historical People</a></li>
+            <li><a href="#time-quiz" class="hover:text-timepurple transition-colors">Time Traveler Quiz</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-display text-sm font-bold uppercase tracking-wider text-timepurple mb-4">Aloqa & Hamjamiyat</h4>
+          <p class="text-sm text-slate-400 mb-4">Savollar yoki hamkorlik uchun biz bilan bog‘laning: <span class="text-white">chrono@timeverse.uz</span></p>
+          <div class="flex items-center gap-3">
+            <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl glass-panel hover:border-pink-500 text-xs font-mono flex items-center gap-2 text-white transition-all">
+              <i data-lucide="instagram" class="w-4 h-4 text-pink-400"></i>
+              <span>Instagram</span>
+            </a>
+            <a href="https://t.me" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl glass-panel hover:border-neonblue text-xs font-mono flex items-center gap-2 text-white transition-all">
+              <i data-lucide="send" class="w-4 h-4 text-neonblue"></i>
+              <span>Telegram</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 font-mono">
+        <p>© 2026 TIMEVERSE CHRONO-PLATFORM. Barcha huquqlar himoyalangan.</p>
+        <p>Tarixiy faktlar va kelajak konsepsiyalari ta'limiy-kreativ maqsadda taqdim etilgan.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       MODALS & DRAWERS
+  ========================================================== -->
+  <div id="detail-modal" class="fixed inset-0 z-[8000] hidden items-center justify-center p-4 bg-deepblack/80 backdrop-blur-md">
+    <div class="glass-panel max-w-3xl w-full rounded-3xl border border-neonblue/40 overflow-hidden shadow-2xl max-h-[90vh] flex flex-col">
+      <div class="relative h-56 sm:h-72 bg-deepblack shrink-0">
+        <img id="modal-img" src="" alt="Detail" class="w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-t from-deepblack via-deepblack/30 to-transparent"></div>
+        <button id="close-detail-modal" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-deepblack/80 border border-white/20 text-white flex items-center justify-center hover:border-neonblue">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+        <div class="absolute bottom-4 left-6 right-6">
+          <span id="modal-badge" class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-timegold text-deepblack uppercase">DAVR</span>
+          <h3 id="modal-title" class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-2">Sarlavha</h3>
+        </div>
+      </div>
+
+      <div class="p-6 sm:p-8 overflow-y-auto space-y-5">
+        <p id="modal-desc" class="text-slate-200 text-sm sm:text-base leading-relaxed"></p>
+        <div id="modal-extra-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+        <div class="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+          <button id="modal-save-journey-btn" class="btn-cyber px-5 py-2.5 rounded-xl font-display text-xs font-bold text-deepblack flex items-center gap-2">
+            <i data-lucide="bookmark-plus" class="w-4 h-4"></i>
+            <span>SHAXSIY SAYOHATGA SAQLASH</span>
+          </button>
+          <button id="modal-close-bottom" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-display font-bold text-white">
+            YOPISH
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="search-modal" class="fixed inset-0 z-[8500] hidden items-start justify-center pt-24 p-4 bg-deepblack/80 backdrop-blur-md">
+    <div class="glass-panel max-w-2xl w-full rounded-3xl p-6 border border-neonblue/40 shadow-2xl">
+      <div class="flex items-center gap-3 pb-4 border-b border-white/10">
+        <i data-lucide="search" class="w-5 h-5 text-neonblue"></i>
+        <input id="global-search-input" type="text" placeholder="Yil, sivilizatsiya, shahar yoki buyuk shaxsni qidiring (masalan: Samarqand, 1500, Tesla)..." class="w-full bg-transparent text-white placeholder-slate-400 focus:outline-none text-sm sm:text-base" />
+        <button id="close-search-modal" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-400">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="search-results-list" class="mt-4 max-h-80 overflow-y-auto space-y-2">
+        <p class="text-xs text-slate-400 font-mono text-center py-6">Qidiruv uchun yuqoriga yozing...</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="journey-drawer" class="fixed inset-0 z-[8500] hidden justify-end bg-deepblack/75 backdrop-blur-sm">
+    <div class="glass-panel w-full max-w-md h-full p-6 border-l border-timegold/40 flex flex-col justify-between overflow-y-auto">
+      <div>
+        <div class="flex items-center justify-between pb-4 border-b border-white/10">
+          <div class="flex items-center gap-2.5">
+            <i data-lucide="bookmark" class="w-5 h-5 text-timegold"></i>
+            <h3 class="font-display text-lg font-bold text-white">SHAXSIY VAQT SAYOHATIM</h3>
+          </div>
+          <button id="close-journey-drawer" class="p-2 rounded-xl hover:bg-white/10 text-slate-300">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <p class="text-xs text-slate-400 mt-3 mb-5">
+          Siz saqlagan yillar, tarixiy davrlar va shaharlar brauzeringiz xotirasida (LocalStorage) saqlanadi.
+        </p>
+        <div id="saved-journey-list" class="space-y-3"></div>
+      </div>
+      <button id="clear-journey-btn" class="mt-6 w-full py-3 rounded-xl bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 text-red-300 font-mono text-xs uppercase tracking-wider">
+        RO‘YXATNI TOZALASH
+      </button>
+    </div>
+  </div>
+
+  <!-- script.js block -->
+  <script id="script.js">
+    /* ==========================================================================
+       1. SYNTHESIZED SCI-FI AUDIO ENGINE (Web Audio API - No External URLs)
+    ========================================================================== */
+    class ChronoAudio {
+      constructor() {
+        this.enabled = false;
+        this.ctx = null;
+      }
+
+      toggle() {
+        this.enabled = !this.enabled;
+        if (this.enabled && !this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioContext();
+        }
+        if (this.enabled && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+        return this.enabled;
+      }
+
+      playClick() {
+        if (!this.enabled || !this.ctx) return;
+        try {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(680, this.ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(1180, this.ctx.currentTime + 0.08);
+          gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.09);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + 0.09);
+        } catch (e) {}
+      }
+
+      playWarp() {
+        if (!this.enabled || !this.ctx) return;
+        try {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(110, this.ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(880, this.ctx.currentTime + 0.45);
+          osc.frequency.exponentialRampToValueAtTime(180, this.ctx.currentTime + 0.85);
+          gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.88);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + 0.88);
+        } catch (e) {}
+      }
+    }
+
+    const chronoAudio = new ChronoAudio();
+
+    /* ==========================================================================
+       2. VERIFIED PHOTOGRAPHY & MULTI-FALLBACK LOADER (NEVER REUSES SAME URL)
+    ========================================================================== */
+    const BACKUP_POOL = [
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Po-i-Kalyan_Bukhara_Uzbekistan.jpg/1280px-Po-i-Kalyan_Bukhara_Uzbekistan.jpg',
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Registan_Square_Samarkand.jpg/1280px-Registan_Square_Samarkand.jpg',
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Kheops-Pyramid.jpg/1280px-Kheops-Pyramid.jpg',
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Colosseo_2020.jpg/1280px-Colosseo_2020.jpg',
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/Tour_Eiffel_Wikimedia_Commons.jpg/1024px-Tour_Eiffel_Wikimedia_Commons.jpg',
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/The_Great_Wall_of_China_at_Jinshanling-edit.jpg/1280px-The_Great_Wall_of_China_at_Jinshanling-edit.jpg',
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/Itchan_Kala_Khiva.jpg/1280px-Itchan_Kala_Khiva.jpg',
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/New_York_Midtown_Skyline_at_night_-_Jan_2006_edit1.jpg/1280px-New_York_Midtown_Skyline_at_night_-_Jan_2006_edit1.jpg',
+      'https://images.pexels.com/photos/7088498/pexels-photo-7088498.jpeg',
+      'https://images.pexels.com/photos/709767/pexels-photo-709767.png'
+    ];
+
+    function attachSmartFallback(imgEl, backups = []) {
+      const queue = [...backups, ...BACKUP_POOL];
+      let attempt = 0;
+      imgEl.onerror = function () {
+        if (attempt < queue.length) {
+          const nextUrl = queue[attempt++];
+          if (imgEl.src !== nextUrl) {
+            imgEl.src = nextUrl;
+          } else {
+            imgEl.onerror();
+          }
+        } else {
+          imgEl.onerror = null;
+        }
+      };
+    }
+
+    function applySmartImage(imgEl, primaryUrl, backups = []) {
+      if (!imgEl) return;
+      attachSmartFallback(imgEl, backups);
+      imgEl.src = primaryUrl;
+    }
+
+    function imgTag(primaryUrl, altText, extraClasses = '', backups = []) {
+      const fallbackList = [...backups, ...BACKUP_POOL];
+      const encoded = encodeURIComponent(JSON.stringify(fallbackList));
+      return `<img src="${primaryUrl}" data-fallbacks="${encoded}" data-fidx="0" onerror="(function(el){var list=JSON.parse(decodeURIComponent(el.dataset.fallbacks||'[]'));var i=Number(el.dataset.fidx||'0');if(i<list.length){el.dataset.fidx=String(i+1);el.src=list[i];}else{el.onerror=null;}})(this)" alt="${altText}" class="${extraClasses}" loading="lazy" />`;
+    }
+
+    /* ==========================================================================
+       3. CURATED DISTINCT DATA SETS (ZERO DUPLICATE PRIMARY URLS ACROSS ITEMS)
+    ========================================================================== */
+    const YEARS_DATA = [
+      {
+        year: '1000',
+        era: 'PAST',
+        title: '1000-YIL',
+        subtitle: 'Sharq Uyg‘onish Davri va Ilm-Fan Oltin Asri',
+        location: 'Buxoro, Xorazm va Bag‘dod',
+        tech: 'Astronomiya, Tibbiyot va Algebra',
+        isFuture: false,
+        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Po-i-Kalyan_Bukhara_Uzbekistan.jpg/1280px-Po-i-Kalyan_Bukhara_Uzbekistan.jpg',
+        backups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Ark_of_Bukhara.jpg/1280px-Ark_of_Bukhara.jpg'],
+        desc: '1000-yilda Markaziy Osiyo jahon ilm-fanining eng yirik markazi edi. Abu Rayhon Beruniy Yer radiusini hisoblab chiqdi, Ibn Sino esa "Tib qonunlari" asarini yaratdi.',
+        event: 'Ma’mun Akademiyasi (Xorazm) gullab-yashnashi',
+        invention: 'Asturlob va Zamonaviy Tibbiyot Ensiklopediyasi',
+        society: 'Buyuk Ipak Yo‘li savdo va ilm karvonlari'
+      },
+      {
+        year: '1500',
+        era: 'PAST',
+        title: '1500-YIL',
+        subtitle: 'Temuriylar Renessansi va Buyuk Geografik Kashfiyotlar',
+        location: 'Samarqand, Hirot va Florensiya',
+        tech: 'Me’morchilik, Dengiz Navigatsiyasi',
+        isFuture: false,
+        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Registan_Square_Samarkand.jpg/1280px-Registan_Square_Samarkand.jpg',
+        backups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Prokudin-Gorskii-19.jpg/1280px-Prokudin-Gorskii-19.jpg'],
+        desc: '1500-yillar arafasida Samarqand va Hirotda Alisher Navoiy, Kamoliddin Behzod va Mirzo Ulug‘bek maktabi vakillari san’at va fanni yuksak cho‘qqiga olib chiqdi.',
+        event: 'Samarqand va Hirot madaniy uyg‘onishi',
+        invention: 'Ulug‘bek Zij jadvali va Bosma dastgoh',
+        society: 'Qit’alararo dengiz va quruqlik savdosi'
+      },
+      {
+        year: '1800',
+        era: 'PAST',
+        title: '1800-YIL',
+        subtitle: 'Sanoat Inqilobi va Elektrning Tug‘ilishi',
+        location: 'London, Parij va Buxoro',
+        tech: 'Bug‘ Dvigateli va Elektrokimyo',
+        isFuture: false,
+        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/London_Bridge_1800.jpg/1280px-London_Bridge_1800.jpg',
+        backups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/London_Skyline_%28125508655%29.jpeg/1280px-London_Skyline_%28125508655%29.jpeg'],
+        desc: '1800-yilda Alessandro Volta birinchi elektr batareyasini ixtiro qildi. Bug‘ mashinalari fabrikalar va transportni tubdan o‘zgartira boshladi.',
+        event: 'Birinchi doimiy elektr toki manbai (Volta ustuni)',
+        invention: 'Bug‘ lokomotivlari va mexanik to‘quv dastgohlari',
+        society: 'Shaharlarning sanoatlashuvi va urbanizatsiya'
+      },
+      {
+        year: '1900',
+        era: 'PAST',
+        title: '1900-YIL',
+        subtitle: 'Elektr, Radio va Aviatsiya Tongi',
+        location: 'Parij Butunjahon Ko‘rgazmasi',
+        tech: 'Simsiz Aloqa, Rentgen va Avtomobil',
+        isFuture: false,
+        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Construction_tour_eiffel2.JPG/1024px-Construction_tour_eiffel2.JPG',
+        backups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/Tour_Eiffel_Wikimedia_Commons.jpg/1024px-Tour_Eiffel_Wikimedia_Commons.jpg'],
+        desc: 'XX asr bo‘sag‘asida Parij ko‘rgazmasida elektr chiroqlari dunyoni hayratga soldi. Nikola Tesla va Guglielmo Markoni simsiz aloqa davrini boshlab berdi.',
+        event: 'Parij 1900 Umumjahon Ko‘rgazmasi',
+        invention: 'Radio to‘lqinlari va Ichki yonuv dvigateli',
+        society: 'Telegraf va temir yo‘llar orqali bog‘langan dunyo'
+      },
+      {
+        year: '1950',
+        era: 'PAST',
+        title: '1950-YIL',
+        subtitle: 'Ilk Elektron Kompyuterlar va Atom Energiyasi',
+        location: 'AQSH, Yevropa va Toshkent',
+        tech: 'Tranzistorlar va Reaktiv Aviatsiya',
+        isFuture: false,
+        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Eniac.jpg/1280px-Eniac.jpg',
+        backups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/IBM_PC_5150.jpg/1280px-IBM_PC_5150.jpg'],
+        desc: '1950-yillarda xona kattaligidagi ilk elektron hisoblash mashinalari paydo bo‘ldi va insoniyat koinotga chiqish ostonasida turardi.',
+        event: 'Tijoriy kompyuterlar davrining boshlanishi',
+        invention: 'Yarimo‘tkazgich tranzistor va DNK strukturasi',
+        society: 'Ilmiy-texnik taraqqiyot va televideniye ommalashuvi'
+      },
+      {
+        year: '1980',
+        era: 'PAST',
+        title: '1980-YIL',
+        subtitle: 'Shaxsiy Kompyuterlar va Raqamli Madaniyat',
+        location: 'Silikon Vodiy va Tokio',
+        tech: 'Mikroprotsessorlar va Video O‘yinlar',
+        isFuture: false,
+        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/IBM_PC_5150.jpg/1280px-IBM_PC_5150.jpg',
+        backups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Eniac.jpg/1280px-Eniac.jpg'],
+        desc: 'Shaxsiy kompyuterlar har bir xonadon va ofisga kira boshladi. Sun’iy yo‘ldosh aloqasi va kiberpank estetikasi shakllandi.',
+        event: 'Shaxsiy kompyuter inqilobi (PC Era)',
+        invention: 'Mikroprotsessorlar va birinchi mobil telefonlar',
+        society: 'Raqamli axborot asriga o‘tish'
+      },
+      {
+        year: '2000',
+        era: 'PAST',
+        title: '2000-YIL',
+        subtitle: 'Global Internet va Yangi Ming Yillik',
+        location: 'Butun Yer Sayyorasi',
+        tech: 'World Wide Web va Mobil Aloqa',
+        isFuture: false,
+        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/New_York_Midtown_Skyline_at_night_-_Jan_2006_edit1.jpg/1280px-New_York_Midtown_Skyline_at_night_-_Jan_2006_edit1.jpg',
+        backups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/View_of_Empire_State_Building_from_Rockefeller_Center_New_York_City_dllu.jpg/1280px-View_of_Empire_State_Building_from_Rockefeller_Center_New_York_City_dllu.jpg'],
+        desc: 'Insoniyat XXI asrga qadam qo‘ydi. Global internet tarmog‘i qit’alar orasidagi axborot masofasini soniyalarga qisqartirdi.',
+        event: 'Xalqaro Kosmik Stansiya (ISS) doimiy ekipaji',
+        invention: 'Global qidiruv tizimlari va sun’iy yo‘ldosh GPS',
+        society: 'O‘zaro bog‘langan global raqamli jamiyat'
+      },
+      {
+        year: '2020',
+        era: 'PRESENT',
+        title: '2020-YIL',
+        subtitle: 'Raqamli Transformatsiya va Masofaviy Dunyo',
+        location: 'Global Tarmoq',
+        tech: '5G, Bulutli Texnologiyalar va Biotexnologiya',
+        isFuture: false,
+        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/View_of_Empire_State_Building_from_Rockefeller_Center_New_York_City_dllu.jpg/1280px-View_of_Empire_State_Building_from_Rockefeller_Center_New_York_City_dllu.jpg',
+        backups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/New_York_Midtown_Skyline_at_night_-_Jan_2006_edit1.jpg/1280px-New_York_Midtown_Skyline_at_night_-_Jan_2006_edit1.jpg'],
+        desc: '2020-yil butun dunyo bo‘ylab raqamli xizmatlar, teletibbiyot, onlayn ta’lim va mRNA vaksina texnologiyalarining keskin rivojlanish davri bo‘ldi.',
+        event: 'Global raqamli ish va ta’lim ekotizimi',
+        invention: 'mRNA biotexnologiyasi va xususiy kosmik kemalar',
+        society: 'Gibrid raqamli-jismoniy turmush tarzi'
+      },
+      {
+        year: '2025',
+        era: 'PRESENT',
+        title: '2025-YIL',
+        subtitle: 'Generativ Sun’iy Intellekt va Yashil Energiya',
+        location: 'Toshkent, Seul, San-Fransisko',
+        tech: 'Multimodal AI va Quyosh Energetikasi',
+        isFuture: false,
+        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/09/Tashkent_City_Park.jpg/1280px-Tashkent_City_Park.jpg',
+        backups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/London_Skyline_%28125508655%29.jpeg/1280px-London_Skyline_%28125508655%29.jpeg'],
+        desc: '2025-yilda sun’iy intellekt yordamchilari dasturlash, tibbiyot va ilm-fanda insonlarning asosiy hamkoriga aylandi.',
+        event: 'AI agentlari va aqlli shahar infratuzilmasi',
+        invention: 'Yangi avlod neyrotarmoqlar va kvant xavfsizlik',
+        society: 'Yuqori avtomatlashtirilgan zamonaviy iqtisodiyot'
+      },
+      {
+        year: '2026',
+        era: 'PRESENT',
+        title: '2026-YIL',
+        subtitle: 'Kvant Sinxronizatsiya va Koinot Tadqiqotlari',
+        location: 'Yer va Oy Orbitasi',
+        tech: 'Avtonom Robototexnika va Kvant Bulut',
+        isFuture: false,
+        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/FullMoon2010.jpg/1024px-FullMoon2010.jpg',
+        backups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/9/98/Aldrin_Apollo_11_original.jpg/1024px-Aldrin_Apollo_11_original.jpg'],
+        desc: 'Bugungi kun: insoniyat Oyga qaytish missiyalari, gumanoid robotlar va kvant hisoblash tizimlarini amaliyotga joriy etmoqda.',
+        event: 'Oy orbitasi va chuqur fazo missiyalari',
+        invention: 'Neyro-interfeyslar va gumanoid yordamchilar',
+        society: 'Global innovatsiyalar va raqamli sivilizatsiya'
+      },
+      {
+        year: '2050',
+        era: 'FUTURE',
+        title: '2050-YIL',
+        subtitle: 'Uglerodsiz Eko-Metropolislar va Termoyadro Energiyasi',
+        location: 'Yangi Toshkent & Eko-Polislar',
+        tech: 'Termoyadro Reaktorlari va Aqlli Ekotizim',
+        isFuture: true,
+        img: 'https://images.pexels.com/photos/709767/pexels-photo-709767.png',
+        backups: ['https://images.pexels.com/photos/3284980/pexels-photo-3284980.png'],
+        desc: 'Kreativ konsepsiya: 2050-yilga kelib shaharlar yorug‘ va ekologik arxitektura bilan uyg‘unlashadi, toza energiya esa barqaror muhit yaratadi.',
+        event: 'To‘liq yashil energiyaga o‘tish konsepsiyasi',
+        invention: 'Kichik modulli termoyadro reaktorlari',
+        society: 'Tabiat bilan uyg‘unlashgan aqlli megapolislar'
+      },
+      {
+        year: '2075',
+        era: 'FUTURE',
+        title: '2075-YIL',
+        subtitle: 'Oy Bazalari va Orbital Quyosh Stansiyalari',
+        location: 'Selena-1 Oy Shahri',
+        tech: 'Kosmik Lift va Kvant Aloqa',
+        isFuture: true,
+        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/98/Aldrin_Apollo_11_original.jpg/1024px-Aldrin_Apollo_11_original.jpg',
+        backups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/FullMoon2010.jpg/1024px-FullMoon2010.jpg'],
+        desc: 'Kreativ konsepsiya: Oyda doimiy ilmiy-sanoat aholi punktlari barpo etiladi, orbital stansiyalar esa Yerga uzluksiz energiya uzatadi.',
+        event: 'Oyda birinchi doimiy tadqiqot koloniyasi',
+        invention: 'Lazerli orbital energiya uzatish tizimi',
+        society: 'Sayyoralararo ikki tomonlama sivilizatsiya'
+      },
+      {
+        year: '2100',
+        era: 'FUTURE',
+        title: '2100-YIL',
+        subtitle: 'Osmon Shaharlari va Aqlli Infratuzilma',
+        location: 'Kelajak Megapolislari',
+        tech: 'Avtonom Transport va Nanotibbiyot',
+        isFuture: true,
+        img: 'https://images.pexels.com/photos/3284980/pexels-photo-3284980.png',
+        backups: ['https://images.pexels.com/photos/709767/pexels-photo-709767.png'],
+        desc: 'Kreativ konsepsiya: 2100-yilda yorug‘lik va fazoviy arxitektura uyg‘unlashgan shaharlar hamda nanotexnologik tibbiyot keng tarqaladi.',
+        event: 'Aqlli ekologik shahar standartlari konsepsiyasi',
+        invention: 'Hujayra darajasidagi nanotibbiyot robotlari',
+        society: 'Ko‘p qatlamli texnologik sivilizatsiya'
+      },
+      {
+        year: '2200',
+        era: 'FUTURE',
+        title: '2200-YIL',
+        subtitle: 'Kvant Hisoblash va Neyro-Tarmoqlar',
+        location: 'Kvant Tadqiqot Markazlari',
+        tech: 'Kvant Protsessorlar va Raqamli Simulyatsiya',
+        isFuture: true,
+        img: 'https://images.pexels.com/photos/7088498/pexels-photo-7088498.jpeg',
+        backups: ['https://images.pexels.com/photos/709767/pexels-photo-709767.png'],
+        desc: 'Kreativ konsepsiya: Kvant hisoblash tizimlari murakkab fizik va biologik jarayonlarni soniyalarda modellashtirish imkonini beradi.',
+        event: 'Global kvant simulyatsiya tarmog‘i',
+        invention: 'Kvant xotira va fotonik sxemalar',
+        society: 'Yuqori intellektual ilmiy hamkorlik'
+      },
+      {
+        year: '2500',
+        era: 'FUTURE',
+        title: '2500-YIL',
+        subtitle: 'Yulduzlararo Portal va Koinot Sivilizatsiyasi',
+        location: 'Kvant Galaktika Tarmog‘i',
+        tech: 'Yulduz Energiyasi va Vaqt-Fazo Muhandisligi',
+        isFuture: true,
+        img: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80',
+        backups: ['https://images.unsplash.com/photo-1557456170-0cf4f4d0d362?auto=format&fit=crop&w=1200&q=80'],
+        desc: 'Kreativ konsepsiya: 2500-yilda insoniyat tabiat va koinot uyg‘unligida yangi ufqlarni zabt etuvchi tasavvur sivilizatsiyasiga aylanadi.',
+        event: 'Yangi koinot ekspeditsiyalari konsepsiyasi',
+        invention: 'Sub-kvant fazo-vaqt stabilizatorlari',
+        society: 'Cheksiz ijodkorlik va koinot tadqiqoti davri'
+      }
+    ];
+
+    const HISTORICAL_ERAS = [
+      {
+        id: 'egypt',
+        name: 'Ancient Egypt',
+        uzName: 'Qadimgi Misr',
+        period: 'Mil.avv. 3100 — 30',
+        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Kheops-Pyramid.jpg/1280px-Kheops-Pyramid.jpg',
+        backups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Po-i-Kalyan_Bukhara_Uzbekistan.jpg/1280px-Po-i-Kalyan_Bukhara_Uzbekistan.jpg'],
+        fact: 'Giza piramidalari 4500 yil avval millionlab ohaktosh bloklaridan astronomik aniqlik bilan qurilgan.',
+        imagination: 'Badiiy tasavvur: Qadimgi afsonalarda piramidalar yulduzlar bilan muloqot qiluvchi nurli obelisklar sifatida tasvirlanadi.',
+        figures: 'Tutanxamon, Kleopatra VII, Ramzes II, Imhotep',
+        monuments: 'Giza Piramidalari, Karnak Ibodatxonasi, Abu Simbel',
+        events: 'Ieroglif yozuvining yaratilishi, Nil vodiysi birlashuvi'
+      },
+      {
+        id: 'rome',
+        name: 'Ancient Rome',
+        uzName: 'Qadimgi Rim',
+        period: 'Mil.avv. 753 — Mil. 476',
+        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Colosseo_2020.jpg/1280px-Colosseo_2020.jpg',
+        backups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Notre-Dame_de_Paris_2013-07-24.jpg/1280px-Notre-Dame_de_Paris_2013-07-24.jpg'],
+        fact: 'Rim muhandislari 80 000 km dan ortiq tosh yo‘llar, akveduklar va mustahkam Rim betonini yaratgan.',
+        imagination: 'Badiiy tasavvur: Kino va adabiyotda Rim forumlari doimiy marmar saroylar va gladiatorlar jangi bilan gavjum tasvirlanadi.',
+        figures: 'Yuliy Sezar, Oktavian Avgust, Mark Avreliy, Sitseron',
+        monuments: 'Kolizey, Panteon, Rim Forumi',
+        events: 'Rim huquqi asoslari, O‘rta yer dengizi imperiyasi'
+      },
+      {
+        id: 'medieval',
+        name: 'Medieval Europe',
+        uzName: 'O‘rta Asr Yevropasi',
+        period: 'V — XV Asrlar',
+        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Notre-Dame_de_Paris_2013-07-24.jpg/1280px-Notre-Dame_de_Paris_2013-07-24.jpg',
+        backups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Hagia_Sophia_Mars_2013.jpg/1280px-Hagia_Sophia_Mars_2013.jpg'],
+        fact: 'XII asrda Bolonya, Parij va Oksford kabi ilk zamonaviy universitetlar tashkil topgan.',
+        imagination: 'Badiiy tasavvur: Ritsarlik romanlarida qal’alar sehrli qilichlar va afsonaviy ajdarholar makoni sifatida talqin qilinadi.',
+        figures: 'Buyuk Karl, Janna d’Ark, Dante Aligyeri',
+        monuments: 'Notr-Dam Sobori, Karkasson Qal’asi, Mon-Sen-Mishel',
+        events: 'Ilk universitetlar ochilishi, Gotika me’morchiligi'
+      },
+      {
+        id: 'china',
+        name: 'Ancient China',
+        uzName: 'Qadimgi Xitoy',
+        period: 'Mil.avv. 2070 — Mil. 1912',
+        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/The_Great_Wall_of_China_at_Jinshanling-edit.jpg/1280px-The_Great_Wall_of_China_at_Jinshanling-edit.jpg',
+        backups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/Itchan_Kala_Khiva.jpg/1280px-Itchan_Kala_Khiva.jpg'],
+        fact: 'Qadimgi Xitoyda insoniyat tarixidagi 4 buyuk ixtiro: qog‘oz, kompas, porox va kitob bosish yaratilgan.',
+        imagination: 'Badiiy tasavvur: Afsonalarda Buyuk Xitoy devori osmondan tushgan ulkan ajdarho izi bo‘ylab qurilgan deyiladi.',
+        figures: 'Konfutsiy, Sin Shixuandi, Lao-Szi',
+        monuments: 'Buyuk Xitoy Devori, Taqiqlangan Shahar, Terrakota Armiyasi',
+        events: 'Ipak ishlab chiqarish siri, Buyuk Kanal qurilishi'
+      },
+      {
+        id: 'silkroad',
+        name: 'Silk Road',
+        uzName: 'Buyuk Ipak Yo‘li',
+        period: 'Mil.avv. II asr — XV asr',
+        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/Itchan_Kala_Khiva.jpg/1280px-Itchan_Kala_Khiva.jpg',
+        backups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Po-i-Kalyan_Bukhara_Uzbekistan.jpg/1280px-Po-i-Kalyan_Bukhara_Uzbekistan.jpg'],
+        fact: '6400 km masofaga cho‘zilgan karvon yo‘llari Sharq va G‘arb o‘rtasida savdo, ilm-fan va madaniyat almashinuvini ta’minlagan.',
+        imagination: 'Badiiy tasavvur: Sayyohlar kundaliklarida cho‘l saroblari ostida ko‘milgan oltin karvonsaroylar haqida rivoyatlar yuradi.',
+        figures: 'Chjan Syan, Marko Polo, Ibn Battuta',
+        monuments: 'Ichan Qal’a (Xiva), Poykand, Dunxuan G‘orlari',
+        events: 'Qog‘oz va shisha texnologiyasining dunyoga tarqalishi'
+      },
+      {
+        id: 'timurid',
+        name: 'Timurid Empire',
+        uzName: 'Temuriylar Imperiyasi',
+        period: '1370 — 1507',
+        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Registan_Square_Samarkand.jpg/1280px-Registan_Square_Samarkand.jpg',
+        backups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Prokudin-Gorskii-19.jpg/1280px-Prokudin-Gorskii-19.jpg'],
+        fact: 'Mirzo Ulug‘bek Samarqandda 1018 ta yulduz koordinatasini o‘z ichiga olgan "Ziji Jadidi Ko‘ragoniy" katalogini tuzgan.',
+        imagination: 'Badiiy tasavvur: Samarqandning moviy gumbazlari tunda yulduzlar nurini aks ettiruvchi koinot ko‘zgusi sifatida tasvirlanadi.',
+        figures: 'Amir Temur, Mirzo Ulug‘bek, Alisher Navoiy, Bobur',
+        monuments: 'Registon, Go‘ri Amir, Bibixonim Masjidi, Ulug‘bek Rasadxonasi',
+        events: 'Ikkinchi Sharq Renessansi, Astronomiya va Adabiyot yuksalishi'
+      },
+      {
+        id: 'uzbekistan',
+        name: 'Ancient Uzbekistan',
+        uzName: 'Qadimgi O‘zbekiston (Sug‘d va Baqtriya)',
+        period: 'Mil.avv. VIII asr — Mil. VIII asr',
+        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Ark_of_Bukhara.jpg/1280px-Ark_of_Bukhara.jpg',
+        backups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/Itchan_Kala_Khiva.jpg/1280px-Itchan_Kala_Khiva.jpg'],
+        fact: 'Afrosiyob devoriy suratlari va Buxoro Arki 2500 yildan ortiq shaharsozlik madaniyatining haqiqiy arxeologik dalilidir.',
+        imagination: 'Badiiy tasavvur: Qadimgi Sug‘d savdogarlari afsonalarda tillarni bir zumda tushunuvchi xazina qo‘riqchilari sifatida tasvirlangan.',
+        figures: 'Spitamen, Al-Xorazmiy, Abu Rayhon Beruniy',
+        monuments: 'Buxoro Arki, Afrosiyob, Kampirtepa, Ayoz Qal’a',
+        events: 'Qadimgi Sug‘d yozuvi, O‘rta Osiyo sug‘orish tizimlari'
+      },
+      {
+        id: 'world1900',
+        name: '1900s World',
+        uzName: '1900-yillar Dunyosi',
+        period: '1900 — 1920',
+        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Wrightflyer.jpg/1280px-Wrightflyer.jpg',
+        backups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Construction_tour_eiffel2.JPG/1024px-Construction_tour_eiffel2.JPG'],
+        fact: '1903-yilda aka-uka Raytlar ilk boshqariladigan motorli samolyot parvozini amalga oshirdi, 1905-yilda Eynshteyn Nisbiylik nazariyasini e’lon qildi.',
+        imagination: 'Badiiy tasavvur: Jyul Vern asarlarida XX asr boshlari ulkan dirijabllar va suvosti kemalari davri sifatida tasvirlangan.',
+        figures: 'Albert Eynshteyn, Nikola Tesla, Mariya Kyuri, Aka-uka Raytlar',
+        monuments: 'Eyfel Minorasi, Nyu-York Flatiron, Toshkent Eski Shahar',
+        events: 'Aviatsiya tug‘ilishi, Kvant fizikasi asoslari'
+      }
+    ];
+
+    const FUTURE_CONCEPTS = [
+      {
+        title: 'Future Cities',
+        uzTitle: 'Kelajak Shaharlari',
+        year: '2100+ Konsepsiya',
+        icon: 'building-2',
+        color: '#00C8FF',
+        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/London_Skyline_%28125508655%29.jpeg/1280px-London_Skyline_%28125508655%29.jpeg',
+        backups: ['https://images.pexels.com/photos/709767/pexels-photo-709767.png'],
+        desc: 'Bulutlar uzra ko‘tarilgan vertikal eko-minoralar, quyosh energiyasi yutuvchi shaffof fasadlar va nol chiqindili aqlli megapolislar.'
+      },
+      {
+        title: 'Flying Cars',
+        uzTitle: 'Uchar Avtomobillar',
+        year: '2085+ Konsepsiya',
+        icon: 'plane',
+        color: '#8B5CF6',
+        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Wrightflyer.jpg/1280px-Wrightflyer.jpg',
+        backups: ['https://images.pexels.com/photos/3284980/pexels-photo-3284980.png'],
+        desc: 'Magnit levitatsiya va shovqinsiz ion dvigatellarida harakatlanuvchi, sun’iy intellekt boshqaradigan ko‘p qavatli havo magistrallari.'
+      },
+      {
+        title: 'Smart Homes',
+        uzTitle: 'Kvant Aqlli Uylar',
+        year: '2070+ Konsepsiya',
+        icon: 'home',
+        color: '#00C8FF',
+        img: 'https://images.pexels.com/photos/709767/pexels-photo-709767.png',
+        backups: ['https://images.pexels.com/photos/3284980/pexels-photo-3284980.png'],
+        desc: 'Gologramma devorlar, ob-havo va kayfiyatga moslashuvchi bio-materiallar hamda uyda tibbiy diagnostika o‘tkazuvchi tizimlar.'
+      },
+      {
+        title: 'Space Travel',
+        uzTitle: 'Koinot Sayohatlari',
+        year: '2120+ Konsepsiya',
+        icon: 'rocket',
+        color: '#D6B56D',
+        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/98/Aldrin_Apollo_11_original.jpg/1024px-Aldrin_Apollo_11_original.jpg',
+        backups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/FullMoon2010.jpg/1024px-FullMoon2010.jpg'],
+        desc: 'Oy va Marsga haftalik tijoriy reyslar, orbital mehmonxonalar va asteroidlardan noyob metallar qazib oluvchi avtonom stansiyalar.'
+      },
+      {
+        title: 'Future Technology',
+        uzTitle: 'Kvant va Neyro Texnologiya',
+        year: '2110+ Konsepsiya',
+        icon: 'cpu',
+        color: '#8B5CF6',
+        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Eniac.jpg/1280px-Eniac.jpg',
+        backups: ['https://images.pexels.com/photos/7088498/pexels-photo-7088498.jpeg'],
+        desc: 'Xona haroratida ishlovchi kvant superkompyuterlar, golografik teletransportatsiya aloqasi va dasturlanadigan nanomateriallar.'
+      },
+      {
+        title: 'AI Robots',
+        uzTitle: 'AI Gumanoid Robotlar',
+        year: '2065+ Konsepsiya',
+        icon: 'bot',
+        color: '#00C8FF',
+        img: 'https://images.pexels.com/photos/7088498/pexels-photo-7088498.jpeg',
+        backups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/IBM_PC_5150.jpg/1280px-IBM_PC_5150.jpg'],
+        desc: 'Xavfli sanoat, kosmik qurilish, jarrohlik va ilmiy laboratoriyalarda insonlar bilan yelka-yelka ishlovchi empatik robotlar.'
+      },
+      {
+        title: 'Future Education',
+        uzTitle: 'Golografik Vaqt Ta’limi',
+        year: '2080+ Konsepsiya',
+        icon: 'graduation-cap',
+        color: '#D6B56D',
+        img: 'https://images.pexels.com/photos/3284980/pexels-photo-3284980.png',
+        backups: ['https://images.pexels.com/photos/709767/pexels-photo-709767.png'],
+        desc: 'O‘quvchilar darslik o‘qish o‘rniga virtual vaqt mashinasi orqali Qadimgi Samarqand yoki Mars yuzasiga bevosita sayohat qiladilar.'
+      },
+      {
+        title: 'Future Transportation',
+        uzTitle: 'Gipertunnel va Suborbital Transport',
+        year: '2095+ Konsepsiya',
+        icon: 'train-front',
+        color: '#8B5CF6',
+        img: 'https://images.unsplash.com/photo-1557456170-0cf4f4d0d362?auto=format&fit=crop&w=1200&q=80',
+        backups: ['https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80'],
+        desc: 'Vakuum tunnellarda 4000 km/soat tezlikda harakatlanuvchi poyezdlar va Toshkentdan Nyu-Yorkka 45 daqiqada eltuvchi suborbital kemalar.'
+      }
+    ];
+
+    const TIMELINE_MILESTONES = [
+      {
+        year: 'Mil.avv. 2560',
+        era: 'Qadimgi Dunyo',
+        title: 'Giza Piramidalarining Bunyod Etilishi',
+        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Kheops-Pyramid.jpg/1280px-Kheops-Pyramid.jpg',
+        backups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Po-i-Kalyan_Bukhara_Uzbekistan.jpg/1280px-Po-i-Kalyan_Bukhara_Uzbekistan.jpg'],
+        desc: 'Qadimgi Misr me’morlari 146 metr balandlikdagi Xeops piramidasini qurib, 3800 yil davomida dunyodagi eng baland inshoot rekordini saqlab qoldi.',
+        event: 'Qadimgi dunyoning yetti mo‘jizasidan birinchisi yaratildi.',
+        fact: 'Piramida tomonlari dunyoning to‘rt tarafiga (Shimol, Janub, Sharq, G‘arb) 0.05 daraja aniqlikda yo‘naltirilgan.'
+      },
+      {
+        year: 'Mil.avv. 130',
+        era: 'Buyuk Ipak Yo‘li',
+        title: 'Sharq va G‘arbni Bog‘lagan Karvon Yo‘llari',
+        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/Itchan_Kala_Khiva.jpg/1280px-Itchan_Kala_Khiva.jpg',
+        backups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Ark_of_Bukhara.jpg/1280px-Ark_of_Bukhara.jpg'],
+        desc: 'Xitoydan O‘rta Osiyo orqali O‘rta yer dengizigacha cho‘zilgan savdo tarmog‘i tamaddunlar o‘rtasidagi eng yirik ko‘prikka aylandi.',
+        event: 'Samarqand, Buxoro va Xiva xalqaro savdo markazlariga aylandi.',
+        fact: 'Ipak yo‘li orqali nafaqat ipak va ziravorlar, balki astronomiya, matematika va musiqa bilimlari ham tarqalgan.'
+      },
+      {
+        year: '825-YIL',
+        era: 'Ilm-Fan Oltin Asri',
+        title: 'Al-Xorazmiy va Algebra Fanining Tug‘ilishi',
+        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Ark_of_Bukhara.jpg/1280px-Ark_of_Bukhara.jpg',
+        backups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Po-i-Kalyan_Bukhara_Uzbekistan.jpg/1280px-Po-i-Kalyan_Bukhara_Uzbekistan.jpg'],
+        desc: 'Buyuk vatandoshimiz Muhammad ibn Muso al-Xorazmiy "Al-jabr val-muqobala" asarini yozib, zamonaviy matematika va algoritmlar asosini yaratdi.',
+        event: 'O‘nlik sanoq tizimi va "Algoritm" tushunchasi fanga kiritildi.',
+        fact: 'Bugungi kompyuter dasturlaridagi "Algorithm" so‘zi aynan Al-Xorazmiy nomining lotincha talaffuzidan olingan.'
+      },
+      {
+        year: '1025-YIL',
+        era: 'Sharq Renessansi',
+        title: 'Ibn Sino va "Tib Qonunlari"',
+        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Po-i-Kalyan_Bukhara_Uzbekistan.jpg/1280px-Po-i-Kalyan_Bukhara_Uzbekistan.jpg',
+        backups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Registan_Square_Samarkand.jpg/1280px-Registan_Square_Samarkand.jpg'],
+        desc: 'Buxoro yaqinida tug‘ilgan Abu Ali ibn Sino 5 jildlik "Tib qonunlari" ensiklopediyasini yakunladi. Ushbu asar Yevropada 600 yil asosiy darslik bo‘ldi.',
+        event: 'Klinik tibbiyot va farmakologiya tizimlashtirildi.',
+        fact: 'Ibn Sino yuqumli kasalliklar ko‘zga ko‘rinmas mikroblar orqali tarqalishini mikroskop ixtirosidan 6 asr oldin taxmin qilgan.'
+      },
+      {
+        year: '1370-YIL',
+        era: 'Temuriylar Renessansi',
+        title: 'Amir Temur va Samarqandning Yuksalishi',
+        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Registan_Square_Samarkand.jpg/1280px-Registan_Square_Samarkand.jpg',
+        backups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Prokudin-Gorskii-19.jpg/1280px-Prokudin-Gorskii-19.jpg'],
+        desc: 'Sohibqiron Amir Temur qudratli davlat barpo etib, Samarqandni dunyoning eng go‘zal ilm-fan, me’morchilik va madaniyat poytaxtiga aylantirdi.',
+        event: 'Buyuk me’moriy obidalar va bog‘-rog‘lar bunyod etildi.',
+        fact: 'Keyinchalik Mirzo Ulug‘bek qurdirgan rasadxona o‘z davrining eng aniq astronomik observatoriyasi bo‘lgan.'
+      },
+      {
+        year: '1503-YIL',
+        era: 'Yevropa Uyg‘onishi',
+        title: 'Leonardo da Vinchi va Uyg‘onish Dahosi',
+        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg/800px-Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg',
+        backups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Colosseo_2020.jpg/1280px-Colosseo_2020.jpg'],
+        desc: 'Leonardo da Vinchi rassomlik, anatomiya, muhandislik va uchish apparatlari chizmalarini birlashtirib, inson tafakkuri imkoniyatlarini namoyish etdi.',
+        event: '"Mona Liza" asari va vertolyot, parashyut eskizlari yaratildi.',
+        fact: 'Leonardo o‘z kundaliklarini ko‘zguda o‘qiladigan teskari yozuvda (mirror writing) yozgan.'
+      },
+      {
+        year: '1905-YIL',
+        era: 'Zamonaviy Fizika',
+        title: 'Eynshteyn va Nisbiylik Nazariyasi',
+        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Albert_Einstein_Head.jpg/800px-Albert_Einstein_Head.jpg',
+        backups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Eniac.jpg/1280px-Eniac.jpg'],
+        desc: 'Albert Eynshteyn maxsus nisbiylik nazariyasi va E=mc² formulasini e’lon qilib, vaqt va makon mutlaq emas, balki nisbiy ekanini isbotladi.',
+        event: 'Vaqtning gravitatsiya va tezlikka bog‘liqligi kashf etildi.',
+        fact: 'Bugungi GPS sun’iy yo‘ldoshlari aniq ishlashi uchun Eynshteynning vaqt sekinlashuvi formulalaridan foydalanadi.'
+      },
+      {
+        year: '1969-YIL',
+        era: 'Koinot Asri',
+        title: 'Insonning Oyga Ilk Qadami',
+        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/98/Aldrin_Apollo_11_original.jpg/1024px-Aldrin_Apollo_11_original.jpg',
+        backups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/FullMoon2010.jpg/1024px-FullMoon2010.jpg'],
+        desc: 'Apollon 11 missiyasi insoniyatni ilk bor boshqa osmon jismiga olib chiqdi va koinot tadqiqotlarida yangi sahifa ochdi.',
+        event: 'Nil Armstrong va Bazz Oldrin Oy yuzasiga qo‘ndi.',
+        fact: 'Apollon 11 bort kompyuterining xotirasi bugungi oddiy smartfondan million barobar kichik edi.'
+      },
+      {
+        year: '2026-YIL',
+        era: 'Raqamli Kvant Davri',
+        title: 'AI, Kvant Hisoblash va Global Integratsiya',
+        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/09/Tashkent_City_Park.jpg/1280px-Tashkent_City_Park.jpg',
+        backups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/New_York_Midtown_Skyline_at_night_-_Jan_2006_edit1.jpg/1280px-New_York_Midtown_Skyline_at_night_-_Jan_2006_edit1.jpg'],
+        desc: '2026-yilda sun’iy intellekt, qayta tiklanuvchi energetika va raqamli texnologiyalar insoniyatning eng murakkab muammolarini yechishga xizmat qilmoqda.',
+        event: 'Avtonom intellektual tizimlar va yangi kosmik stansiyalar.',
+        fact: 'Bugungi kunda bir soniyada uzatiladigan global ma’lumot hajmi XX asrning butun arxividan katta.'
+      },
+      {
+        year: '2500-YIL',
+        era: 'Futuristik Konsepsiya',
+        title: 'Yulduzlararo Sivilizatsiya (Kreativ Tasavvur)',
+        img: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80',
+        backups: ['https://images.pexels.com/photos/709767/pexels-photo-709767.png'],
+        desc: 'Kreativ konsepsiya: Insoniyat Quyosh tizimidan tashqariga chiqib, yulduz energiyasini boshqaruvchi va fazo-vaqt qonunlarini o‘zlashtirgan sivilizatsiyaga aylanadi.',
+        event: 'Kardashev II turidagi yulduz energiyasi tarmog‘i (Konsepsiya).',
+        fact: 'Ushbu bo‘lim futurologik tasavvur bo‘lib, insoniyatning cheksiz izlanish ruhini ifodalaydi.'
+      }
+    ];
+
+    const MAP_CITIES = [
+      {
+        id: 'samarkand',
+        name: 'Samarqand',
+        country: 'O‘zbekiston',
+        x: 645,
+        y: 172,
+        era: 'Mil.avv. VIII asr — Hozirgacha',
+        landmark: 'Registon Maydoni, Go‘ri Amir, Shohi Zinda',
+        significance: 'Buyuk Ipak Yo‘lining yuragi va Temuriylar imperiyasi poytaxti.',
+        desc: '2750 yildan ortiq tarixga ega Samarqand — Sharq me’morchiligi va astronomiya fanining eng yuksak durdonasi.',
+        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Registan_Square_Samarkand.jpg/1280px-Registan_Square_Samarkand.jpg',
+        backups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Prokudin-Gorskii-19.jpg/1280px-Prokudin-Gorskii-19.jpg']
+      },
+      {
+        id: 'bukhara',
+        name: 'Buxoro',
+        country: 'O‘zbekiston',
+        x: 625,
+        y: 178,
+        era: 'Mil.avv. VI asr — Hozirgacha',
+        landmark: 'Poi Kalon Majmuasi, Buxoro Arki, Somoniylar Maqbarasi',
+        significance: 'Islom madaniyati poytaxti va Ibn Sino kamol topgan ilm maskani.',
+        desc: 'Buxoroyi Sharif ming yillar davomida kutubxonalari, madrasalari va hunarmandchilik maktablari bilan dunyoga mashhur bo‘lgan.',
+        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Po-i-Kalyan_Bukhara_Uzbekistan.jpg/1280px-Po-i-Kalyan_Bukhara_Uzbekistan.jpg',
+        backups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Ark_of_Bukhara.jpg/1280px-Ark_of_Bukhara.jpg']
+      },
+      {
+        id: 'cairo',
+        name: 'Cairo (Qohira)',
+        country: 'Misr',
+        x: 538,
+        y: 222,
+        era: 'Mil.avv. 3100 — Hozirgacha',
+        landmark: 'Giza Piramidalari va Katta Sfinks',
+        significance: 'Qadimgi Misr fir’avnlari sivilizatsiyasi va Nil vodiysi markazi.',
+        desc: 'Qohira etagidagi Giza platosi insoniyat tarixidagi eng qadimiy monumental tosh me’morchiligi namunalarini saqlab kelmoqda.',
+        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Kheops-Pyramid.jpg/1280px-Kheops-Pyramid.jpg',
+        backups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Colosseo_2020.jpg/1280px-Colosseo_2020.jpg']
+      },
+      {
+        id: 'rome',
+        name: 'Rome (Rim)',
+        country: 'Italiya',
+        x: 492,
+        y: 158,
+        era: 'Mil.avv. 753 — Hozirgacha',
+        landmark: 'Kolizey, Panteon, Rim Forumi',
+        significance: 'Rim imperiyasi markazi va Yevropa huquq-me’morchilik beshigi.',
+        desc: 'Abadiy shahar nomi bilan tanilgan Rim ikki yarim ming yillik antik va Uyg‘onish davri obidalarini o‘zida mujassam etgan.',
+        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Colosseo_2020.jpg/1280px-Colosseo_2020.jpg',
+        backups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Notre-Dame_de_Paris_2013-07-24.jpg/1280px-Notre-Dame_de_Paris_2013-07-24.jpg']
+      },
+      {
+        id: 'paris',
+        name: 'Paris (Parij)',
+        country: 'Fransiya',
+        x: 468,
+        y: 138,
+        era: 'Mil.avv. III asr — Hozirgacha',
+        landmark: 'Eyfel Minorasi, Luvr Muzeyi, Notr-Dam',
+        significance: 'San’at, falsafa, moda va Butunjahon ko‘rgazmalari markazi.',
+        desc: 'Parij XIX-XX asrlarda sanoat, san’at va ilmiy kashfiyotlarning Yevropadagi bosh sahnasi bo‘lib xizmat qilgan.',
+        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/Tour_Eiffel_Wikimedia_Commons.jpg/1024px-Tour_Eiffel_Wikimedia_Commons.jpg',
+        backups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Construction_tour_eiffel2.JPG/1024px-Construction_tour_eiffel2.JPG']
+      },
+      {
+        id: 'istanbul',
+        name: 'Istanbul',
+        country: 'Turkiya',
+        x: 532,
+        y: 162,
+        era: 'Mil.avv. 660 — Hozirgacha',
+        landmark: 'Ayo Sofiya, Moviy Masjid, To‘pqopi Saroyi',
+        significance: 'Yevropa va Osiyoni bog‘lovchi uch imperiya poytaxti.',
+        desc: 'Bosfor bo‘g‘ozi sohilidagi Istanbul Vizantiya va Usmonli imperiyalarining boy madaniy merosini birlashtirgan.',
+        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Hagia_Sophia_Mars_2013.jpg/1280px-Hagia_Sophia_Mars_2013.jpg',
+        backups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Notre-Dame_de_Paris_2013-07-24.jpg/1280px-Notre-Dame_de_Paris_2013-07-24.jpg']
+      },
+      {
+        id: 'beijing',
+        name: 'Beijing (Pekin)',
+        country: 'Xitoy',
+        x: 790,
+        y: 165,
+        era: 'Mil.avv. 1045 — Hozirgacha',
+        landmark: 'Buyuk Xitoy Devori va Taqiqlangan Shahar',
+        significance: 'Sharqiy Osiyo imperatorlik sulolalari va Buyuk Ipak Yo‘li boshlanish nuqtasi.',
+        desc: 'Pekin ming yillik imperatorlik saroylari va zamonaviy osmono‘par texnologik markazlar uyg‘unlashgan shahardir.',
+        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/The_Great_Wall_of_China_at_Jinshanling-edit.jpg/1280px-The_Great_Wall_of_China_at_Jinshanling-edit.jpg',
+        backups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/Itchan_Kala_Khiva.jpg/1280px-Itchan_Kala_Khiva.jpg']
+      },
+      {
+        id: 'london',
+        name: 'London',
+        country: 'Buyuk Britaniya',
+        x: 455,
+        y: 126,
+        era: 'Mil. 47 — Hozirgacha',
+        landmark: 'Big Ben, Tauer Ko‘prigi, Britaniya Muzeyi',
+        significance: 'Sanoat inqilobi va Grinvich bosh meridiani (0° vaqt) markazi.',
+        desc: 'London jahon vaqt mintaqalari (GMT) hisoblanadigan nuqta hamda sanoat inqilobi beshigi hisoblanadi.',
+        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/London_Skyline_%28125508655%29.jpeg/1280px-London_Skyline_%28125508655%29.jpeg',
+        backups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/London_Bridge_1800.jpg/1280px-London_Bridge_1800.jpg']
+      }
+    ];
+
+    const COMPARE_DATA = [
+      {
+        title: 'Samarqand — Registon Maydoni',
+        beforeLabel: '1890-YIL (Arxiv)',
+        afterLabel: '2026-YIL (Zamonaviy)',
+        beforeImg: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Prokudin-Gorskii-19.jpg/1280px-Prokudin-Gorskii-19.jpg',
+        beforeBackups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Ark_of_Bukhara.jpg/1280px-Ark_of_Bukhara.jpg'],
+        afterImg: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Registan_Square_Samarkand.jpg/1280px-Registan_Square_Samarkand.jpg',
+        afterBackups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Po-i-Kalyan_Bukhara_Uzbekistan.jpg/1280px-Po-i-Kalyan_Bukhara_Uzbekistan.jpg'],
+        caption: 'XIX asr oxiridagi tarixiy arxiv ko‘rinishi va bugungi kunda mukammal ta’mirlangan Registon ansambli.'
+      },
+      {
+        title: 'Paris — Eyfel Minorasi va Sena Sohili',
+        beforeLabel: '1889-YIL (Qurilish)',
+        afterLabel: '2026-YIL (Zamonaviy)',
+        beforeImg: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Construction_tour_eiffel2.JPG/1024px-Construction_tour_eiffel2.JPG',
+        beforeBackups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Notre-Dame_de_Paris_2013-07-24.jpg/1280px-Notre-Dame_de_Paris_2013-07-24.jpg'],
+        afterImg: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/Tour_Eiffel_Wikimedia_Commons.jpg/1024px-Tour_Eiffel_Wikimedia_Commons.jpg',
+        afterBackups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Hagia_Sophia_Mars_2013.jpg/1280px-Hagia_Sophia_Mars_2013.jpg'],
+        caption: '1889-yilgi Butunjahon ko‘rgazmasi uchun qurilayotgan Eyfel minorasi va bugungi Parij panoramasi.'
+      },
+      {
+        title: 'New York — Manxetten Osmono‘parlari',
+        beforeLabel: '1905-YIL (Arxiv)',
+        afterLabel: '2026-YIL (Zamonaviy)',
+        beforeImg: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Lower_Manhattan_1905.jpg/1280px-Lower_Manhattan_1905.jpg',
+        beforeBackups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Wrightflyer.jpg/1280px-Wrightflyer.jpg'],
+        afterImg: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/New_York_Midtown_Skyline_at_night_-_Jan_2006_edit1.jpg/1280px-New_York_Midtown_Skyline_at_night_-_Jan_2006_edit1.jpg',
+        afterBackups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/View_of_Empire_State_Building_from_Rockefeller_Center_New_York_City_dllu.jpg/1280px-View_of_Empire_State_Building_from_Rockefeller_Center_New_York_City_dllu.jpg'],
+        caption: 'XX asr boshidagi ilk po‘lat binolar va XXI asrdagi yorqin neon chiroqli Manxetten osmono‘parlari.'
+      },
+      {
+        title: 'London — Temza Sohili va Ko‘priklar',
+        beforeLabel: '1800-YIL (Arxiv)',
+        afterLabel: '2026-YIL (Zamonaviy)',
+        beforeImg: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/London_Bridge_1800.jpg/1280px-London_Bridge_1800.jpg',
+        beforeBackups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/IBM_PC_5150.jpg/1280px-IBM_PC_5150.jpg'],
+        afterImg: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/London_Skyline_%28125508655%29.jpeg/1280px-London_Skyline_%28125508655%29.jpeg',
+        afterBackups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/0/09/Tashkent_City_Park.jpg/1280px-Tashkent_City_Park.jpg'],
+        caption: 'Qadimgi ko‘priklar va yelkanli kemalar davridan zamonaviy shisha minoralar davrigacha bo‘lgan o‘zgarish.'
+      }
+    ];
+
+    const HISTORICAL_PEOPLE = [
+      {
+        name: 'Amir Temur',
+        years: '1336 — 1405',
+        role: 'Buyuk Davlat Arbobi va Sarkarda',
+        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Prokudin-Gorskii-19.jpg/1280px-Prokudin-Gorskii-19.jpg',
+        backups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Registan_Square_Samarkand.jpg/1280px-Registan_Square_Samarkand.jpg'],
+        life: '1336-yil 9-aprelda Kesh (Shahrisabz) yaqinidagi Xo‘ja Ilg‘or qishlog‘ida tug‘ilgan. 27 mamlakatni birlashtirgan qudratli saltanat asoschisi.',
+        discoveries: 'Davlat boshqaruvi ("Temur tuzuklari"), shaharsozlik, bog‘dorchilik san’ati va diplomatiya maktabi.',
+        impact: 'Samarqandni jahon ilm-fan va madaniyat markaziga aylantirib, Ikkinchi Sharq Renessansiga poydevor qo‘ydi.'
+      },
+      {
+        name: 'Leonardo da Vinci',
+        years: '1452 — 1519',
+        role: 'Uyg‘onish Davri Rassomi va Ixtirochisi',
+        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg/800px-Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg',
+        backups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Colosseo_2020.jpg/1280px-Colosseo_2020.jpg'],
+        life: 'Italiyaning Vinchi shahrida tug‘ilgan. Rassomlik, haykaltaroshlik, anatomiya, gidravlika va mexanikani mukammal egallagan universal daho.',
+        discoveries: '"Mona Liza", "So‘nggi kechlik" asarlari, uchish apparatlari, parashyut va robot-ritsar chizmalari.',
+        impact: 'San’at va muhandislik fanlarini uyg‘unlashtirib, zamonaviy ilmiy kuzatuv metodologiyasini rivojlantirdi.'
+      },
+      {
+        name: 'Albert Einstein',
+        years: '1879 — 1955',
+        role: 'Nazariy Fizik (Nisbiylik Nazariyasi)',
+        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Albert_Einstein_Head.jpg/800px-Albert_Einstein_Head.jpg',
+        backups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Eniac.jpg/1280px-Eniac.jpg'],
+        life: 'Germaniyaning Ulm shahrida tug‘ilgan. 1921-yilda fotoeffekt qonunini kashf etgani uchun Fizika bo‘yicha Nobel mukofotiga sazovor bo‘lgan.',
+        discoveries: 'Maxsus va Umumiy Nisbiylik nazariyasi, E=mc² massa-energiya ekvivalentligi, kvant foton nazariyasi.',
+        impact: 'Insoniyatning vaqt, makon, gravitatsiya va koinot tuzilishi haqidagi tasavvurini tubdan o‘zgartirdi.'
+      },
+      {
+        name: 'Nikola Tesla',
+        years: '1856 — 1943',
+        role: 'Elektr Muhandisi va Futurist Ixtirochi',
+        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/79/Tesla_circa_1890.jpeg/800px-Tesla_circa_1890.jpeg',
+        backups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Wrightflyer.jpg/1280px-Wrightflyer.jpg'],
+        life: 'Smilyan qishlog‘ida tug‘ilgan. 300 dan ortiq patent egasi, zamonaviy o‘zgaruvchan tok elektr tarmoqlari asoschisi.',
+        discoveries: 'O‘zgaruvchan tok (AC) dvigateli, Tesla g‘altagi, simsiz energiya uzatish tajribalari va radioboshqaruv.',
+        impact: 'Bugungi kunda sayyoramizdagi barcha elektr stansiyalari va simsiz texnologiyalar Teslaning ixtirolariga tayanadi.'
+      },
+      {
+        name: 'Ibn Sina (Avitsenna)',
+        years: '980 — 1037',
+        role: 'Qomusiy Olim, Tabib va Faylasuf',
+        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Ark_of_Bukhara.jpg/1280px-Ark_of_Bukhara.jpg',
+        backups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Po-i-Kalyan_Bukhara_Uzbekistan.jpg/1280px-Po-i-Kalyan_Bukhara_Uzbekistan.jpg'],
+        life: 'Buxoro yaqinidagi Afshona qishlog‘ida tug‘ilgan. 16 yoshidayoq mashhur tabib bo‘lib yetishgan va 450 dan ortiq ilmiy asar yozgan.',
+        discoveries: '"Tib qonunlari" (Al-Qonun fit-Tibb), "Kitob ash-Shifo", yuqumli kasalliklar va karantin usullari.',
+        impact: 'Sharq va Yevropa tibbiyotining rivojlanishiga 6 asr davomida hal qiluvchi ta’sir ko‘rsatgan.'
+      },
+      {
+        name: 'Al-Khwarizmi',
+        years: '780 — 850',
+        role: 'Matematik, Astronom va Geograf',
+        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/Itchan_Kala_Khiva.jpg/1280px-Itchan_Kala_Khiva.jpg',
+        backups: ['https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Po-i-Kalyan_Bukhara_Uzbekistan.jpg/1280px-Po-i-Kalyan_Bukhara_Uzbekistan.jpg'],
+        life: 'Xorazmda tug‘ilgan va Bag‘doddagi "Bayt ul-Hikma" (Donishmandlar uyi) akademiyasiga rahbarlik qilgan.',
+        discoveries: 'Algebra fani ("Al-jabr"), o‘nlik sanoq tizimi va nol (0) raqamining qo‘llanilishi, algoritmlar nazariyasi.',
+        impact: 'Zamonaviy matematika, kompyuter fanlari va raqamli dasturlashning tamal toshini qo‘ygan.'
+      }
+    ];
+
+    const QUIZ_QUESTIONS = [
+      {
+        q: 'Zamonaviy kompyuter dasturlashidagi "Algoritm" atamasi qaysi buyuk olim nomidan kelib chiqqan?',
+        options: ['Ibn Sino', 'Al-Xorazmiy', 'Mirzo Ulug‘bek', 'Al-Farg‘oniy'],
+        correct: 1
+      },
+      {
+        q: 'Mirzo Ulug‘bek Samarqanddagi rasadxonasida nechta yulduzning aniq koordinatasini jadvalga kiritgan?',
+        options: ['512 ta', '1018 ta', '2500 ta', '740 ta'],
+        correct: 1
+      },
+      {
+        q: 'Vaqt va makonning nisbiy ekanligini (E=mc²) isbotlagan olim kim?',
+        options: ['Nikola Tesla', 'Isaak Nyuton', 'Albert Eynshteyn', 'Galileo Galiley'],
+        correct: 2
+      },
+      {
+        q: 'Ibn Sinoning Yevropa universitetlarida 600 yil asosiy darslik bo‘lgan mashhur asari qaysi?',
+        options: ['Temur tuzuklari', 'Tib qonunlari', 'Qutadg‘u bilig', 'Ziji Ko‘ragoniy'],
+        correct: 1
+      },
+      {
+        q: 'Zamonaviy elektr tarmoqlarining asosi bo‘lgan o‘zgaruvchan tok (AC) tizimini kim yaratgan?',
+        options: ['Tomas Edison', 'Nikola Tesla', 'Maykl Faradey', 'Aleksandr Bell'],
+        correct: 1
+      },
+      {
+        q: 'Giza piramidalari qaysi qadimgi sivilizatsiya davrida bunyod etilgan?',
+        options: ['Qadimgi Rim', 'Qadimgi Misr', 'Qadimgi Xitoy', 'Shumerlar'],
+        correct: 1
+      },
+      {
+        q: 'Buyuk Ipak Yo‘lining markaziy chorrahasida joylashgan va "Yer yuzining sayqali" deb atalgan shahar qaysi?',
+        options: ['Samarqand', 'Rim', 'London', 'Parij'],
+        correct: 0
+      },
+      {
+        q: 'Insoniyat tarixida birinchi marta Oy yuzasiga qadam qo‘yilgan yil qaysi?',
+        options: ['1957-yil', '1969-yil', '1980-yil', '1991-yil'],
+        correct: 1
+      },
+      {
+        q: 'Qog‘oz, kompas, porox va kitob bosish ixtirolari qaysi qadimgi mamlakatda yaratilgan?',
+        options: ['Qadimgi Misr', 'Qadimgi Yunoniston', 'Qadimgi Xitoy', 'Qadimgi Rim'],
+        correct: 2
+      },
+      {
+        q: 'TIMEVERSE platformasida 2100+ yillar haqidagi tasvirlar qanday maqomda taqdim etiladi?',
+        options: ['Qat’iy arxiv hujjati', 'Kreativ konsepsiya (Ilmiy bashorat emas)', 'Qadimgi afsona', 'Geografik xarita'],
+        correct: 1
+      }
+    ];
+
+    /* ==========================================================================
+       4. STATE MANAGEMENT & PERSONAL JOURNEY (LocalStorage)
+    ========================================================================== */
+    let savedJourneys = JSON.parse(localStorage.getItem('timeverse_journeys') || '[]');
+    let currentSelectedYearObj = YEARS_DATA.find((y) => y.year === '2026') || YEARS_DATA[9];
+    let currentSelectedCityObj = MAP_CITIES[0];
+    let modalSavePayload = null;
+
+    function showToast(message, type = 'info') {
+      const box = document.getElementById('toast-box');
+      const toast = document.createElement('div');
+      const borderClass =
+        type === 'gold'
+          ? 'border-timegold text-timegold'
+          : type === 'purple'
+          ? 'border-timepurple text-timepurple'
+          : 'border-neonblue text-neonblue';
+
+      toast.className = `glass-panel px-4 py-3 rounded-2xl border ${borderClass} text-xs sm:text-sm font-medium shadow-xl transition-all duration-300 translate-y-2 opacity-0`;
+      toast.textContent = message;
+      box.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    function addToPersonalJourney(item) {
+      chronoAudio.playClick();
+      if (savedJourneys.some((j) => j.id === item.id)) {
+        showToast(`"${item.title}" allaqachon shaxsiy sayohat ro‘yxatingizda mavjud.`, 'gold');
+        return;
+      }
+      savedJourneys.unshift(item);
+      localStorage.setItem('timeverse_journeys', JSON.stringify(savedJourneys));
+      renderSavedJourneys();
+      showToast(`✨ "${item.title}" shaxsiy vaqt sayohatingizga qo‘shildi!`, 'info');
+    }
+
+    function removeFromPersonalJourney(id) {
+      chronoAudio.playClick();
+      savedJourneys = savedJourneys.filter((j) => j.id !== id);
+      localStorage.setItem('timeverse_journeys', JSON.stringify(savedJourneys));
+      renderSavedJourneys();
+      showToast('Element sayohat ro‘yxatidan o‘chirildi.', 'purple');
+    }
+
+    function renderSavedJourneys() {
+      const badge = document.getElementById('journey-badge');
+      const list = document.getElementById('saved-journey-list');
+      badge.textContent = savedJourneys.length;
+
+      if (savedJourneys.length === 0) {
+        list.innerHTML = `
+          <div class="text-center py-12 px-4 rounded-2xl border border-dashed border-white/15">
+            <p class="text-sm text-slate-400">Hozircha saqlangan davr yoki shaharlar yo‘q.</p>
+            <p class="text-xs text-slate-500 mt-1">Istalgan yil yoki tarixiy davrni tanlab "Sayohatga saqlash" tugmasini bosing.</p>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = savedJourneys
+        .map(
+          (item) => `
+          <div class="p-3.5 rounded-2xl bg-deepblack/70 border border-white/10 flex items-center justify-between gap-3">
+            <div>
+              <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-neonblue/20 text-neonblue">${item.category}</span>
+              <h4 class="font-display text-sm font-bold text-white mt-1">${item.title}</h4>
+              <p class="text-xs text-slate-400 line-clamp-1">${item.subtitle}</p>
+            </div>
+            <button onclick="removeFromPersonalJourney('${item.id}')" class="p-2 rounded-xl bg-red-500/15 hover:bg-red-500/30 text-red-400 shrink-0" title="O'chirish">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        `
+        )
+        .join('');
+      lucide.createIcons();
+    }
+
+    /* ==========================================================================
+       5. THREE.JS 3D TIME PORTAL & WARP SPEED ENGINE
+    ========================================================================== */
+    let portalWarpSpeed = 1;
+    let portalCameraZ = 18;
+
+    function initThreePortal() {
+      const container = document.getElementById('portal-canvas-container');
+      if (!container || typeof THREE === 'undefined') return;
+
+      const isMobile = window.innerWidth < 768;
+      const scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x070710, 0.028);
+
+      const camera = new THREE.PerspectiveCamera(60, container.clientWidth / container.clientHeight, 0.1, 1000);
+      camera.position.set(0, 0, portalCameraZ);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: !isMobile, alpha: true });
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
+      container.appendChild(renderer.domElement);
+
+      const portalGroup = new THREE.Group();
+      scene.add(portalGroup);
+
+      const ring1 = new THREE.Mesh(
+        new THREE.TorusGeometry(6.2, 0.12, 16, isMobile ? 64 : 110),
+        new THREE.MeshBasicMaterial({ color: 0x00c8ff })
+      );
+      portalGroup.add(ring1);
+
+      const ring2 = new THREE.Mesh(
+        new THREE.TorusGeometry(4.9, 0.1, 16, isMobile ? 64 : 100),
+        new THREE.MeshBasicMaterial({ color: 0x8b5cf6 })
+      );
+      portalGroup.add(ring2);
+
+      const ring3 = new THREE.Mesh(
+        new THREE.TorusGeometry(3.6, 0.07, 16, isMobile ? 48 : 90),
+        new THREE.MeshBasicMaterial({ color: 0xd6b56d })
+      );
+      portalGroup.add(ring3);
+
+      const tunnelGeo = new THREE.CylinderGeometry(5.8, 1.5, 40, isMobile ? 20 : 32, 18, true);
+      tunnelGeo.rotateX(Math.PI / 2);
+      const tunnel = new THREE.Mesh(
+        tunnelGeo,
+        new THREE.MeshBasicMaterial({
+          color: 0x00c8ff,
+          wireframe: true,
+          transparent: true,
+          opacity: 0.14
+        })
+      );
+      tunnel.position.z = -15;
+      portalGroup.add(tunnel);
+
+      const particleCount = isMobile ? 550 : 1400;
+      const positions = new Float32Array(particleCount * 3);
+      const colors = new Float32Array(particleCount * 3);
+      const palette = [new THREE.Color(0x00c8ff), new THREE.Color(0x8b5cf6), new THREE.Color(0xd6b56d)];
+
+      for (let i = 0; i < particleCount; i++) {
+        const radius = 1.8 + Math.random() * 14;
+        const angle = Math.random() * Math.PI * 2;
+        positions[i * 3] = Math.cos(angle) * radius;
+        positions[i * 3 + 1] = Math.sin(angle) * radius;
+        positions[i * 3 + 2] = (Math.random() - 0.5) * 60;
+
+        const c = palette[i % palette.length];
+        colors[i * 3] = c.r;
+        colors[i * 3 + 1] = c.g;
+        colors[i * 3 + 2] = c.b;
+      }
+
+      const particlesGeo = new THREE.BufferGeometry();
+      particlesGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      particlesGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+      const particleSystem = new THREE.Points(
+        particlesGeo,
+        new THREE.PointsMaterial({
+          size: isMobile ? 0.14 : 0.12,
+          vertexColors: true,
+          transparent: true,
+          opacity: 0.85
+        })
+      );
+      scene.add(particleSystem);
+
+      let targetMouseX = 0;
+      let targetMouseY = 0;
+      window.addEventListener('mousemove', (e) => {
+        targetMouseX = (e.clientX / window.innerWidth - 0.5) * 2.2;
+        targetMouseY = (e.clientY / window.innerHeight - 0.5) * 2.2;
+      });
+
+      window.addEventListener('resize', () => {
+        if (!container) return;
+        camera.aspect = container.clientWidth / container.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(container.clientWidth, container.clientHeight);
+      });
+
+      const clock = new THREE.Clock();
+      function animate() {
+        requestAnimationFrame(animate);
+        const delta = clock.getDelta();
+
+        ring1.rotation.z += delta * 0.45 * portalWarpSpeed;
+        ring1.rotation.x = Math.sin(clock.elapsedTime * 0.6) * 0.25;
+
+        ring2.rotation.z -= delta * 0.65 * portalWarpSpeed;
+        ring2.rotation.y = Math.cos(clock.elapsedTime * 0.5) * 0.3;
+
+        ring3.rotation.z += delta * 0.9 * portalWarpSpeed;
+        tunnel.rotation.z -= delta * 0.25 * portalWarpSpeed;
+
+        const posArr = particlesGeo.attributes.position.array;
+        for (let i = 0; i < particleCount; i++) {
+          posArr[i * 3 + 2] += delta * 7.5 * portalWarpSpeed;
+          if (posArr[i * 3 + 2] > 22) {
+            posArr[i * 3 + 2] = -38;
+          }
+        }
+        particlesGeo.attributes.position.needsUpdate = true;
+
+        camera.position.x += (targetMouseX - camera.position.x) * 0.04;
+        camera.position.y += (-targetMouseY - camera.position.y) * 0.04;
+        camera.position.z += (portalCameraZ - camera.position.z) * 0.08;
+        camera.lookAt(0, 0, 0);
+
+        renderer.render(scene, camera);
+      }
+      animate();
+    }
+
+    function triggerWarpTransition(targetLabel, callback) {
+      chronoAudio.playWarp();
+      const overlay = document.getElementById('warp-overlay');
+      document.getElementById('warp-target-year').textContent = targetLabel;
+
+      portalWarpSpeed = 9;
+      portalCameraZ = 6;
+      overlay.classList.add('active');
+
+      setTimeout(() => {
+        if (typeof callback === 'function') callback();
+      }, 450);
+
+      setTimeout(() => {
+        overlay.classList.remove('active');
+        portalWarpSpeed = 1;
+        portalCameraZ = 18;
+      }, 950);
+    }
+
+    /* ==========================================================================
+       6. SECTION RENDERERS
+    ========================================================================== */
+    function renderYearButtons(filter = 'ALL') {
+      const grid = document.getElementById('year-buttons-grid');
+      const filtered = filter === 'ALL' ? YEARS_DATA : YEARS_DATA.filter((y) => y.era === filter);
+
+      grid.innerHTML = filtered
+        .map((item) => {
+          const isSelected = item.year === currentSelectedYearObj.year;
+          const colorBadge =
+            item.era === 'PAST'
+              ? 'text-timegold border-timegold/40'
+              : item.era === 'PRESENT'
+              ? 'text-neonblue border-neonblue/40'
+              : 'text-timepurple border-timepurple/40';
+
+          const activeStyle = isSelected
+            ? 'bg-gradient-to-r from-neonblue to-timepurple text-deepblack font-black scale-105 shadow-lg shadow-neonblue/30 border-transparent'
+            : `glass-panel hover:border-neonblue/70 ${colorBadge}`;
+
+          return `
+            <button onclick="selectTimeYear('${item.year}')" class="p-3 rounded-2xl border font-display text-xs sm:text-sm font-bold transition-all cursor-pointer flex flex-col items-center justify-center gap-0.5 ${activeStyle}">
+              <span>${item.year}</span>
+              <span class="text-[9px] font-mono opacity-80">${item.era}</span>
+            </button>
+          `;
+        })
+        .join('');
+    }
+
+    function selectTimeYear(yearStr, skipWarp = false) {
+      const found = YEARS_DATA.find((y) => y.year === yearStr);
+      if (!found) return;
+
+      const updateDOM = () => {
+        currentSelectedYearObj = found;
+        const activeTab = document.querySelector('.era-tab.active');
+        renderYearButtons(activeTab ? activeTab.dataset.eraFilter : 'ALL');
+
+        const stageImg = document.getElementById('stage-image');
+        applySmartImage(stageImg, found.img, found.backups || []);
+        stageImg.alt = found.title;
+
+        document.getElementById('stage-year-title').textContent = found.title;
+        document.getElementById('stage-subtitle').textContent = found.subtitle;
+        document.getElementById('stage-location').textContent = `📍 ${found.location}`;
+        document.getElementById('stage-tech-level').textContent = `Texnologiya: ${found.tech}`;
+        document.getElementById('stage-description').textContent = found.desc;
+        document.getElementById('stage-event').textContent = found.event;
+        document.getElementById('stage-invention').textContent = found.invention;
+        document.getElementById('stage-society').textContent = found.society;
+
+        const eraTag = document.getElementById('stage-era-tag');
+        const epistemicBadge = document.getElementById('stage-epistemic-badge');
+        const futureBox = document.getElementById('future-disclaimer-box');
+
+        if (found.era === 'PAST') {
+          eraTag.textContent = 'PAST ERA // O‘TMISH';
+          eraTag.className = 'px-3 py-1 rounded-lg font-mono text-xs font-bold bg-timegold/20 text-timegold border border-timegold/40';
+          epistemicBadge.textContent = 'TARIXIY FAKT';
+          epistemicBadge.className = 'absolute top-4 left-4 px-3.5 py-1.5 rounded-full text-xs font-mono font-bold uppercase tracking-wider bg-timegold text-deepblack shadow-lg';
+          futureBox.classList.add('hidden');
+        } else if (found.era === 'PRESENT') {
+          eraTag.textContent = 'PRESENT ERA // BUGUNGI KUN';
+          eraTag.className = 'px-3 py-1 rounded-lg font-mono text-xs font-bold bg-neonblue/20 text-neonblue border border-neonblue/40';
+          epistemicBadge.textContent = 'ZAMONAVIY VOQELIK';
+          epistemicBadge.className = 'absolute top-4 left-4 px-3.5 py-1.5 rounded-full text-xs font-mono font-bold uppercase tracking-wider bg-neonblue text-deepblack shadow-lg';
+          futureBox.classList.add('hidden');
+        } else {
+          eraTag.textContent = 'FUTURE ERA // KELAJAK KONSEPSIYASI';
+          eraTag.className = 'px-3 py-1 rounded-lg font-mono text-xs font-bold bg-timepurple/20 text-timepurple border border-timepurple/40';
+          epistemicBadge.textContent = 'KREATIV KONSEPSIYA';
+          epistemicBadge.className = 'absolute top-4 left-4 px-3.5 py-1.5 rounded-full text-xs font-mono font-bold uppercase tracking-wider bg-timepurple text-white shadow-lg';
+          futureBox.classList.remove('hidden');
+        }
+      };
+
+      if (skipWarp) {
+        updateDOM();
+      } else {
+        triggerWarpTransition(`${found.year}-YIL`, updateDOM);
+      }
+    }
+
+    function renderHistoricalEras() {
+      const grid = document.getElementById('historical-eras-grid');
+      grid.innerHTML = HISTORICAL_ERAS.map(
+        (era, idx) => `
+        <article onclick="openEraModal(${idx})" class="glass-card rounded-3xl overflow-hidden flex flex-col justify-between cursor-pointer group">
+          <div>
+            <div class="relative aspect-[16/10] overflow-hidden bg-deepblack">
+              ${imgTag(era.img, era.name, 'w-full h-full object-cover transition-transform duration-700 group-hover:scale-110', era.backups)}
+              <div class="absolute inset-0 bg-gradient-to-t from-deepblack via-deepblack/20 to-transparent"></div>
+              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-deepblack/80 backdrop-blur-md text-timegold font-mono text-[11px] border border-timegold/30">
+                ${era.period}
+              </span>
+            </div>
+            <div class="p-5">
+              <div class="text-xs font-mono text-neonblue uppercase tracking-wider">${era.name}</div>
+              <h3 class="font-display text-lg font-bold text-white mt-0.5 mb-2 group-hover:text-timegold transition-colors">${era.uzName}</h3>
+              <p class="text-xs text-slate-300 line-clamp-3 leading-relaxed">${era.fact}</p>
+            </div>
+          </div>
+          <div class="px-5 pb-5 pt-2 flex items-center justify-between text-xs font-mono text-timegold border-t border-white/5">
+            <span>Batafsil o‘rganish</span>
+            <i data-lucide="arrow-up-right" class="w-4 h-4 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform"></i>
+          </div>
+        </article>
+      `
+      ).join('');
+    }
+
+    function renderFutureConcepts() {
+      const grid = document.getElementById('future-concepts-grid');
+      grid.innerHTML = FUTURE_CONCEPTS.map(
+        (item, idx) => `
+        <div onclick="openFutureModal(${idx})" class="glass-card rounded-3xl overflow-hidden flex flex-col justify-between cursor-pointer group relative">
+          <div>
+            <div class="relative aspect-[16/10] overflow-hidden bg-deepblack">
+              ${imgTag(item.img, item.uzTitle, 'w-full h-full object-cover transition-transform duration-700 group-hover:scale-110', item.backups)}
+              <div class="absolute inset-0 bg-gradient-to-t from-deepblack via-deepblack/30 to-transparent"></div>
+              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-mono bg-timepurple/85 text-white border border-white/20">
+                ${item.year}
+              </span>
+              <div class="absolute bottom-3 right-3 w-9 h-9 rounded-xl bg-deepblack/85 border border-white/15 flex items-center justify-center" style="color:${item.color}">
+                <i data-lucide="${item.icon}" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div class="p-5">
+              <div class="text-[11px] font-mono text-slate-400 uppercase">${item.title}</div>
+              <h3 class="font-display text-lg font-bold text-white mt-0.5 mb-2 group-hover:text-neonblue transition-colors">${item.uzTitle}</h3>
+              <p class="text-xs text-slate-300 leading-relaxed">${item.desc}</p>
+            </div>
+          </div>
+          <div class="px-5 pb-5 pt-2 flex items-center justify-between text-[11px] font-mono text-neonblue border-t border-white/5">
+            <span>Konsepsiyani ko‘rish</span>
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          </div>
+        </div>
+      `
+      ).join('');
+    }
+
+    function renderTimeline(index = 4) {
+      const slider = document.getElementById('timeline-range-slider');
+      const track = document.getElementById('timeline-nodes-track');
+      slider.value = index;
+
+      track.innerHTML = TIMELINE_MILESTONES.map((m, idx) => {
+        const active = idx === Number(index);
+        return `
+          <button onclick="renderTimeline(${idx})" class="px-3.5 py-2 rounded-xl font-mono text-xs whitespace-nowrap transition-all shrink-0 ${
+            active
+              ? 'bg-neonblue text-deepblack font-bold shadow-lg shadow-neonblue/30'
+              : 'bg-deepblack/60 text-slate-300 hover:bg-white/10 border border-white/10'
+          }">
+            ${m.year}
+          </button>
+        `;
+      }).join('');
+
+      const item = TIMELINE_MILESTONES[index];
+      document.getElementById('timeline-active-badge').textContent = `${item.year} — ${item.era.toUpperCase()}`;
+      const tlImg = document.getElementById('tl-image');
+      applySmartImage(tlImg, item.img, item.backups || []);
+      tlImg.alt = item.title;
+      document.getElementById('tl-year').textContent = item.year;
+      document.getElementById('tl-era').textContent = item.era;
+      document.getElementById('tl-title').textContent = item.title;
+      document.getElementById('tl-desc').textContent = item.desc;
+      document.getElementById('tl-event').textContent = item.event;
+      document.getElementById('tl-fact').textContent = item.fact;
+    }
+
+    function renderTimeMap(selectedId = 'samarkand') {
+      const pills = document.getElementById('map-city-pills');
+      const pinsLayer = document.getElementById('map-pins-layer');
+
+      pills.innerHTML = MAP_CITIES.map(
+        (c) => `
+        <button onclick="renderTimeMap('${c.id}')" class="px-3 py-1.5 rounded-xl font-mono text-xs transition-all ${
+          c.id === selectedId
+            ? 'bg-timegold text-deepblack font-bold'
+            : 'bg-deepblack/60 text-slate-300 hover:border-timegold/50 border border-white/10'
+        }">
+          ${c.name}
+        </button>
+      `
+      ).join('');
+
+      pinsLayer.innerHTML = MAP_CITIES.map((c) => {
+        const isSelected = c.id === selectedId;
+        const fill = isSelected ? '#D6B56D' : '#00C8FF';
+        return `
+          <g class="cursor-pointer" onclick="renderTimeMap('${c.id}')">
+            <circle cx="${c.x}" cy="${c.y}" r="${isSelected ? 16 : 11}" fill="${fill}" opacity="0.35" class="pin-pulse" />
+            <circle cx="${c.x}" cy="${c.y}" r="${isSelected ? 7 : 5}" fill="${fill}" stroke="#070710" stroke-width="2" />
+            <text x="${c.x}" y="${c.y - 12}" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="${
+          isSelected ? '13' : '11'
+        }" font-weight="bold" text-anchor="middle">${c.name}</text>
+          </g>
+        `;
+      }).join('');
+
+      const city = MAP_CITIES.find((c) => c.id === selectedId) || MAP_CITIES[0];
+      currentSelectedCityObj = city;
+
+      const cityImg = document.getElementById('map-city-img');
+      applySmartImage(cityImg, city.img, city.backups || []);
+      cityImg.alt = city.name;
+      document.getElementById('map-city-era').textContent = city.era;
+      document.getElementById('map-city-name').textContent = city.name;
+      document.getElementById('map-city-country').textContent = city.country;
+      document.getElementById('map-city-desc').textContent = city.desc;
+      document.getElementById('map-city-landmark').textContent = city.landmark;
+      document.getElementById('map-city-significance').textContent = city.significance;
+    }
+
+    function setCompareCity(idx = 0) {
+      const item = COMPARE_DATA[idx];
+      if (!item) return;
+
+      document.querySelectorAll('.compare-tab').forEach((btn, i) => {
+        if (i === idx) {
+          btn.className = 'compare-tab active px-5 py-2.5 rounded-xl font-display text-xs sm:text-sm font-bold bg-timegold text-deepblack';
+        } else {
+          btn.className = 'compare-tab px-5 py-2.5 rounded-xl font-display text-xs sm:text-sm font-bold glass-panel text-white hover:border-neonblue';
+        }
+      });
+
+      const bImg = document.getElementById('compare-before-img');
+      const aImg = document.getElementById('compare-after-img');
+      applySmartImage(bImg, item.beforeImg, item.beforeBackups || []);
+      applySmartImage(aImg, item.afterImg, item.afterBackups || []);
+      bImg.alt = `${item.title} - Oldin`;
+      aImg.alt = `${item.title} - Hozir`;
+
+      document.getElementById('compare-before-label').textContent = item.beforeLabel;
+      document.getElementById('compare-after-label').textContent = item.afterLabel;
+      document.getElementById('compare-title').textContent = item.title;
+      document.getElementById('compare-caption').textContent = item.caption;
+    }
+
+    function initCompareSlider() {
+      const box = document.getElementById('compare-box');
+      const afterLayer = document.getElementById('compare-after-layer');
+      const divider = document.getElementById('compare-divider');
+      let isDragging = false;
+
+      const updatePosition = (clientX) => {
+        const rect = box.getBoundingClientRect();
+        let percent = ((clientX - rect.left) / rect.width) * 100;
+        percent = Math.max(5, Math.min(95, percent));
+        afterLayer.style.clipPath = `inset(0 0 0 ${percent}%)`;
+        divider.style.left = `${percent}%`;
+      };
+
+      box.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        updatePosition(e.clientX);
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (isDragging) updatePosition(e.clientX);
+      });
+      window.addEventListener('mouseup', () => {
+        isDragging = false;
+      });
+
+      box.addEventListener(
+        'touchstart',
+        (e) => {
+          isDragging = true;
+          if (e.touches[0]) updatePosition(e.touches[0].clientX);
+        },
+        { passive: true }
+      );
+      box.addEventListener(
+        'touchmove',
+        (e) => {
+          if (isDragging && e.touches[0]) updatePosition(e.touches[0].clientX);
+        },
+        { passive: true }
+      );
+      box.addEventListener('touchend', () => {
+        isDragging = false;
+      });
+    }
+
+    function renderHistoricalPeople() {
+      const grid = document.getElementById('people-grid');
+      grid.innerHTML = HISTORICAL_PEOPLE.map(
+        (p, idx) => `
+        <div onclick="openPersonModal(${idx})" class="glass-card rounded-3xl p-5 flex items-center gap-4 cursor-pointer group">
+          <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden shrink-0 border-2 border-timegold/40 bg-deepblack">
+            ${imgTag(p.img, p.name, 'w-full h-full object-cover group-hover:scale-110 transition-transform duration-500', p.backups)}
+          </div>
+          <div class="min-w-0">
+            <span class="font-mono text-xs text-timegold">${p.years}</span>
+            <h3 class="font-display text-lg font-bold text-white truncate group-hover:text-neonblue transition-colors">${p.name}</h3>
+            <p class="text-xs text-slate-300 line-clamp-2 mt-1">${p.role}</p>
+            <span class="inline-flex items-center gap-1 text-[11px] font-mono text-neonblue mt-2">
+              Tarjimai hol <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+            </span>
+          </div>
+        </div>
+      `
+      ).join('');
+    }
+
+    /* ==========================================================================
+       7. MODALS (ERA, FUTURE, PERSON, SEARCH)
+    ========================================================================== */
+    function openEraModal(idx) {
+      chronoAudio.playClick();
+      const era = HISTORICAL_ERAS[idx];
+      const modal = document.getElementById('detail-modal');
+      const mImg = document.getElementById('modal-img');
+      applySmartImage(mImg, era.img, era.backups || []);
+      mImg.alt = era.uzName;
+
+      document.getElementById('modal-badge').textContent = `${era.period} // TARIXIY DAVR`;
+      document.getElementById('modal-title').textContent = `${era.uzName} (${era.name})`;
+      document.getElementById('modal-desc').textContent = era.fact;
+
+      document.getElementById('modal-extra-grid').innerHTML = `
+        <div class="p-4 rounded-2xl bg-timegold/10 border border-timegold/30">
+          <div class="text-xs font-mono text-timegold uppercase mb-1">✅ Tarixiy Fakt & Obidalar</div>
+          <p class="text-xs sm:text-sm text-white">${era.monuments}</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-neonblue/10 border border-neonblue/30">
+          <div class="text-xs font-mono text-neonblue uppercase mb-1">🎭 Badiiy Tasavvur vs Afsona</div>
+          <p class="text-xs sm:text-sm text-slate-200">${era.imagination}</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-white/5 border border-white/10">
+          <div class="text-xs font-mono text-slate-400 uppercase mb-1">👑 Mashhur Shaxslar</div>
+          <p class="text-xs sm:text-sm text-white font-semibold">${era.figures}</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-white/5 border border-white/10">
+          <div class="text-xs font-mono text-slate-400 uppercase mb-1">📜 Muhim Voqealar</div>
+          <p class="text-xs sm:text-sm text-white font-semibold">${era.events}</p>
+        </div>
+      `;
+
+      modalSavePayload = {
+        id: `era-${era.id}`,
+        category: 'Tarixiy Davr',
+        title: era.uzName,
+        subtitle: era.period
+      };
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function openFutureModal(idx) {
+      chronoAudio.playClick();
+      const item = FUTURE_CONCEPTS[idx];
+      const modal = document.getElementById('detail-modal');
+      const mImg = document.getElementById('modal-img');
+      applySmartImage(mImg, item.img, item.backups || []);
+      mImg.alt = item.uzTitle;
+
+      document.getElementById('modal-badge').textContent = `${item.year} // KREATIV KONSEPSIYA`;
+      document.getElementById('modal-title').textContent = `${item.uzTitle} (${item.title})`;
+      document.getElementById('modal-desc').textContent = item.desc;
+
+      document.getElementById('modal-extra-grid').innerHTML = `
+        <div class="sm:col-span-2 p-4 rounded-2xl bg-timepurple/15 border border-timepurple/40">
+          <div class="text-xs font-mono text-timepurple uppercase mb-1">⚠️ Eslatma: Taxminiy Konsepsiya</div>
+          <p class="text-xs sm:text-sm text-purple-100">Ushbu bo‘lim ilmiy bashorat emas, balki 2100-yil va undan keyingi texnologik imkoniyatlar haqidagi kreativ badiiy konsepsiyadir.</p>
+        </div>
+      `;
+
+      modalSavePayload = {
+        id: `future-${idx}`,
+        category: 'Kelajak Konsepsiyasi',
+        title: item.uzTitle,
+        subtitle: item.year
+      };
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function openPersonModal(idx) {
+      chronoAudio.playClick();
+      const p = HISTORICAL_PEOPLE[idx];
+      const modal = document.getElementById('detail-modal');
+      const mImg = document.getElementById('modal-img');
+      applySmartImage(mImg, p.img, p.backups || []);
+      mImg.alt = p.name;
+
+      document.getElementById('modal-badge').textContent = `${p.years} // BUYUK SHAXS`;
+      document.getElementById('modal-title').textContent = p.name;
+      document.getElementById('modal-desc').textContent = p.life;
+
+      document.getElementById('modal-extra-grid').innerHTML = `
+        <div class="p-4 rounded-2xl bg-neonblue/10 border border-neonblue/30">
+          <div class="text-xs font-mono text-neonblue uppercase mb-1">🔬 Asosiy Kashfiyot va Merosi</div>
+          <p class="text-xs sm:text-sm text-white">${p.discoveries}</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-timegold/10 border border-timegold/30">
+          <div class="text-xs font-mono text-timegold uppercase mb-1">🌍 Tarixdagi O‘rni</div>
+          <p class="text-xs sm:text-sm text-white">${p.impact}</p>
+        </div>
+      `;
+
+      modalSavePayload = {
+        id: `person-${idx}`,
+        category: 'Buyuk Shaxs',
+        title: p.name,
+        subtitle: p.years
+      };
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById('detail-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    /* ==========================================================================
+       8. INTERACTIVE TIME QUIZ ENGINE
+    ========================================================================== */
+    let quizIndex = 0;
+    let quizScore = 0;
+    let quizTimeLeft = 20;
+    let quizTimerInterval = null;
+
+    function startQuiz() {
+      chronoAudio.playClick();
+      quizIndex = 0;
+      quizScore = 0;
+      document.getElementById('quiz-start-screen').classList.add('hidden');
+      document.getElementById('quiz-result-screen').classList.add('hidden');
+      document.getElementById('quiz-play-screen').classList.remove('hidden');
+      loadQuizQuestion();
+    }
+
+    function loadQuizQuestion() {
+      clearInterval(quizTimerInterval);
+      if (quizIndex >= QUIZ_QUESTIONS.length) {
+        finishQuiz();
+        return;
+      }
+
+      const current = QUIZ_QUESTIONS[quizIndex];
+      quizTimeLeft = 20;
+      document.getElementById('quiz-q-num').textContent = quizIndex + 1;
+      document.getElementById('quiz-score').textContent = quizScore;
+      document.getElementById('quiz-timer').textContent = `${quizTimeLeft}s`;
+      document.getElementById('quiz-question-text').textContent = current.q;
+
+      const optionsGrid = document.getElementById('quiz-options-grid');
+      optionsGrid.innerHTML = current.options
+        .map(
+          (opt, idx) => `
+          <button onclick="handleQuizAnswer(${idx})" class="quiz-opt-btn p-4 rounded-2xl glass-panel border border-white/15 hover:border-neonblue text-left text-sm sm:text-base font-medium text-white transition-all flex items-center gap-3">
+            <span class="w-8 h-8 rounded-xl bg-darkblue border border-neonblue/40 flex items-center justify-center font-mono text-xs font-bold text-neonblue shrink-0">
+              ${String.fromCharCode(65 + idx)}
+            </span>
+            <span>${opt}</span>
+          </button>
+        `
+        )
+        .join('');
+
+      quizTimerInterval = setInterval(() => {
+        quizTimeLeft--;
+        document.getElementById('quiz-timer').textContent = `${quizTimeLeft}s`;
+        if (quizTimeLeft <= 0) {
+          clearInterval(quizTimerInterval);
+          handleQuizAnswer(-1);
+        }
+      }, 1000);
+    }
+
+    function handleQuizAnswer(selectedIdx) {
+      clearInterval(quizTimerInterval);
+      chronoAudio.playClick();
+      const current = QUIZ_QUESTIONS[quizIndex];
+      const buttons = document.querySelectorAll('.quiz-opt-btn');
+
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === current.correct) {
+          btn.classList.add('!border-emerald-400', '!bg-emerald-500/25');
+        } else if (idx === selectedIdx && selectedIdx !== current.correct) {
+          btn.classList.add('!border-red-400', '!bg-red-500/25');
+        }
+      });
+
+      if (selectedIdx === current.correct) {
+        quizScore++;
+        document.getElementById('quiz-score').textContent = quizScore;
+      }
+
+      setTimeout(() => {
+        quizIndex++;
+        loadQuizQuestion();
+      }, 950);
+    }
+
+    function finishQuiz() {
+      document.getElementById('quiz-play-screen').classList.add('hidden');
+      document.getElementById('quiz-result-screen').classList.remove('hidden');
+      document.getElementById('quiz-final-score').textContent = quizScore;
+
+      const rankTitle = document.getElementById('quiz-rank-title');
+      const rankDesc = document.getElementById('quiz-rank-desc');
+
+      if (quizScore >= 8) {
+        rankTitle.textContent = '🏆 Oliy Darajali Xrononaut!';
+        rankDesc.textContent = 'Ajoyib natija! Siz o‘tmish sivilizatsiyalari, buyuk allomalar va kelajak konsepsiyalarini mukammal bilasiz.';
+      } else if (quizScore >= 5) {
+        rankTitle.textContent = '⏳ Vaqt Tadqiqotchisi!';
+        rankDesc.textContent = 'Yaxshi natija! TIMEVERSE bo‘ylab yana bir bor sayohat qilib, bilimlaringizni yanada boyitishingiz mumkin.';
+      } else {
+        rankTitle.textContent = '🧭 Yosh Vaqt Sayohatchisi!';
+        rankDesc.textContent = 'Sayohat endi boshlandi! Tarixiy dunyo va vaqt chizig‘i bo‘limlarini ko‘zdan kechirib, qayta urinib ko‘ring.';
+      }
+    }
+
+    /* ==========================================================================
+       9. INITIALIZATION & EVENT LISTENERS
+    ========================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+
+      let progress = 0;
+      const loaderBar = document.getElementById('loader-bar');
+      const loaderStatus = document.getElementById('loader-status');
+      const loaderScreen = document.getElementById('loader-screen');
+
+      const loadInt = setInterval(() => {
+        progress += Math.floor(Math.random() * 24) + 14;
+        if (progress >= 100) {
+          progress = 100;
+          clearInterval(loadInt);
+          loaderBar.style.width = '100%';
+          loaderStatus.textContent = 'PORTAL TAYYOR // 100%';
+          setTimeout(() => {
+            loaderScreen.style.opacity = '0';
+            setTimeout(() => loaderScreen.remove(), 650);
+          }, 300);
+        } else {
+          loaderBar.style.width = `${progress}%`;
+          loaderStatus.textContent = `Kvant Xronometr Kalibrlanmoqda... ${progress}%`;
+        }
+      }, 110);
+
+      initThreePortal();
+      renderYearButtons('ALL');
+      selectTimeYear('2026', true);
+      renderHistoricalEras();
+      renderFutureConcepts();
+      renderTimeline(4);
+      renderTimeMap('samarkand');
+      setCompareCity(0);
+      initCompareSlider();
+      renderHistoricalPeople();
+      renderSavedJourneys();
+      lucide.createIcons();
+
+      setInterval(() => {
+        const now = new Date();
+        const timeStr = now.toTimeString().split(' ')[0];
+        const hudClock = document.getElementById('live-chrono-clock');
+        const dial = document.getElementById('hero-clock-dial');
+        if (hudClock) hudClock.textContent = `2026.12.10 // ${timeStr}`;
+        if (dial) dial.textContent = timeStr.slice(0, 5);
+      }, 1000);
+
+      const dot = document.getElementById('cursor-dot');
+      const ring = document.getElementById('cursor-ring');
+      if (dot && ring) {
+        window.addEventListener('mousemove', (e) => {
+          dot.style.left = `${e.clientX}px`;
+          dot.style.top = `${e.clientY}px`;
+          ring.style.left = `${e.clientX}px`;
+          ring.style.top = `${e.clientY}px`;
+        });
+        document.querySelectorAll('button, a, input').forEach((el) => {
+          el.addEventListener('mouseenter', () => ring.classList.add('hovered'));
+          el.addEventListener('mouseleave', () => ring.classList.remove('hovered'));
+        });
+      }
+
+      document.getElementById('enter-time-machine-btn').addEventListener('click', () => {
+        triggerWarpTransition('TIME MACHINE', () => {
+          document.getElementById('time-selector').scrollIntoView({ behavior: 'smooth' });
+        });
+      });
+
+      document.querySelectorAll('.era-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          chronoAudio.playClick();
+          document.querySelectorAll('.era-tab').forEach((t) => {
+            t.classList.remove('active', 'bg-neonblue', 'text-deepblack');
+            t.classList.add('glass-panel');
+          });
+          tab.classList.add('active', 'bg-neonblue', 'text-deepblack');
+          tab.classList.remove('glass-panel');
+          renderYearButtons(tab.dataset.eraFilter);
+        });
+      });
+
+      document.getElementById('save-current-year-btn').addEventListener('click', () => {
+        addToPersonalJourney({
+          id: `year-${currentSelectedYearObj.year}`,
+          category: `${currentSelectedYearObj.era} Yil`,
+          title: currentSelectedYearObj.title,
+          subtitle: currentSelectedYearObj.subtitle
+        });
+      });
+
+      document.getElementById('save-city-journey-btn').addEventListener('click', () => {
+        addToPersonalJourney({
+          id: `city-${currentSelectedCityObj.id}`,
+          category: 'Tarixiy Shahar',
+          title: currentSelectedCityObj.name,
+          subtitle: currentSelectedCityObj.landmark
+        });
+      });
+
+      document.getElementById('timeline-range-slider').addEventListener('input', (e) => {
+        renderTimeline(Number(e.target.value));
+      });
+
+      document.querySelectorAll('.compare-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          chronoAudio.playClick();
+          setCompareCity(Number(btn.dataset.compareIdx));
+        });
+      });
+
+      document.getElementById('start-quiz-btn').addEventListener('click', startQuiz);
+      document.getElementById('restart-quiz-btn').addEventListener('click', startQuiz);
+
+      document.getElementById('close-detail-modal').addEventListener('click', closeDetailModal);
+      document.getElementById('modal-close-bottom').addEventListener('click', closeDetailModal);
+      document.getElementById('modal-save-journey-btn').addEventListener('click', () => {
+        if (modalSavePayload) addToPersonalJourney(modalSavePayload);
+      });
+
+      document.getElementById('sound-toggle-btn').addEventListener('click', () => {
+        const isOn = chronoAudio.toggle();
+        const icon = document.getElementById('sound-icon');
+        icon.setAttribute('data-lucide', isOn ? 'volume-2' : 'volume-x');
+        icon.classList.toggle('text-neonblue', isOn);
+        lucide.createIcons();
+        if (isOn) {
+          chronoAudio.playClick();
+          showToast('🔊 Kvant ovoz effektlari yoqildi', 'info');
+        } else {
+          showToast('🔇 Ovoz effektlari o‘chirildi', 'purple');
+        }
+      });
+
+      document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+        chronoAudio.playClick();
+        document.body.classList.toggle('light-theme');
+        const isLight = document.body.classList.contains('light-theme');
+        const icon = document.getElementById('theme-icon');
+        icon.setAttribute('data-lucide', isLight ? 'moon' : 'sun');
+        lucide.createIcons();
+        showToast(isLight ? '☀️ Yorug‘ rejim yoqildi' : '🌌 Qorong‘u kosmik rejim yoqildi', 'gold');
+      });
+
+      const mobileMenu = document.getElementById('mobile-menu');
+      document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+      });
+      document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+        link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+      });
+
+      const journeyDrawer = document.getElementById('journey-drawer');
+      document.getElementById('open-journey-btn').addEventListener('click', () => {
+        chronoAudio.playClick();
+        journeyDrawer.classList.remove('hidden');
+        journeyDrawer.classList.add('flex');
+      });
+      document.getElementById('close-journey-drawer').addEventListener('click', () => {
+        journeyDrawer.classList.add('hidden');
+        journeyDrawer.classList.remove('flex');
+      });
+      document.getElementById('clear-journey-btn').addEventListener('click', () => {
+        savedJourneys = [];
+        localStorage.removeItem('timeverse_journeys');
+        renderSavedJourneys();
+        showToast('Shaxsiy sayohat ro‘yxati tozalandi.', 'purple');
+      });
+
+      const searchModal = document.getElementById('search-modal');
+      const searchInput = document.getElementById('global-search-input');
+      const searchResults = document.getElementById('search-results-list');
+
+      document.getElementById('open-search-btn').addEventListener('click', () => {
+        chronoAudio.playClick();
+        searchModal.classList.remove('hidden');
+        searchModal.classList.add('flex');
+        searchInput.focus();
+      });
+      document.getElementById('close-search-modal').addEventListener('click', () => {
+        searchModal.classList.add('hidden');
+        searchModal.classList.remove('flex');
+      });
+
+      searchInput.addEventListener('input', (e) => {
+        const q = e.target.value.trim().toLowerCase();
+        if (!q) {
+          searchResults.innerHTML = '<p class="text-xs text-slate-400 font-mono text-center py-6">Qidiruv uchun yuqoriga yozing...</p>';
+          return;
+        }
+
+        const matches = [];
+        YEARS_DATA.forEach((y) => {
+          if (y.year.includes(q) || y.title.toLowerCase().includes(q) || y.subtitle.toLowerCase().includes(q)) {
+            matches.push({ type: 'Yil', title: y.title, sub: y.subtitle, action: `selectTimeYear('${y.year}'); document.getElementById('time-selector').scrollIntoView({behavior:'smooth'});` });
+          }
+        });
+        HISTORICAL_ERAS.forEach((era, idx) => {
+          if (era.name.toLowerCase().includes(q) || era.uzName.toLowerCase().includes(q)) {
+            matches.push({ type: 'Tarixiy Davr', title: era.uzName, sub: era.period, action: `openEraModal(${idx});` });
+          }
+        });
+        MAP_CITIES.forEach((city) => {
+          if (city.name.toLowerCase().includes(q) || city.country.toLowerCase().includes(q)) {
+            matches.push({ type: 'Shahar', title: city.name, sub: city.landmark, action: `renderTimeMap('${city.id}'); document.getElementById('time-map').scrollIntoView({behavior:'smooth'});` });
+          }
+        });
+        HISTORICAL_PEOPLE.forEach((p, idx) => {
+          if (p.name.toLowerCase().includes(q) || p.role.toLowerCase().includes(q)) {
+            matches.push({ type: 'Buyuk Shaxs', title: p.name, sub: p.years, action: `openPersonModal(${idx});` });
+          }
+        });
+
+        if (matches.length === 0) {
+          searchResults.innerHTML = '<p class="text-xs text-slate-400 font-mono text-center py-6">Hech qanday natija topilmadi.</p>';
+          return;
+        }
+
+        searchResults.innerHTML = matches
+          .map(
+            (m) => `
+            <button onclick="${m.action} document.getElementById('search-modal').classList.add('hidden'); document.getElementById('search-modal').classList.remove('flex');" class="w-full p-3 rounded-xl bg-deepblack/70 hover:bg-neonblue/20 border border-white/10 text-left flex items-center justify-between transition-all">
+              <div>
+                <span class="text-[10px] font-mono text-neonblue uppercase">${m.type}</span>
+                <div class="font-display text-sm font-bold text-white">${m.title}</div>
+                <div class="text-xs text-slate-400">${m.sub}</div>
+              </div>
+              <i data-lucide="arrow-right" class="w-4 h-4 text-neonblue"></i>
+            </button>
+          `
+          )
+          .join('');
+        lucide.createIcons();
+      });
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+            }
+          });
+        },
+        { threshold: 0.12 }
+      );
+      document.querySelectorAll('.reveal-section').forEach((sec) => observer.observe(sec));
+    });
+  </script>
+</body>
+</html>
